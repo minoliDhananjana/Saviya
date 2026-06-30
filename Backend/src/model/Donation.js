@@ -1,0 +1,25 @@
+import mongoose from "mongoose";
+
+const donationSchema = new mongoose.Schema(
+  {
+    donor:         { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    campaign:      { type: mongoose.Schema.Types.ObjectId, ref: "Campaign", required: true },
+    organisation:  { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    type:          { type: String, enum: ["Cash","Food","Medicine","Clothes"], required: true },
+    amount:        { type: Number, default: 0 },
+    paymentMethod: { type: String },
+    status:        { type: String, enum: ["Pending","Confirmed","Delivered"], default: "Confirmed" },
+    receiptNo:     { type: String },
+    isAnonymous:   { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+donationSchema.pre("save", function (next) {
+  if (this.isNew) {
+    this.receiptNo = `RCP-${Date.now().toString().slice(-6)}`;
+  }
+  next();
+});
+
+export default mongoose.model("Donation", donationSchema);

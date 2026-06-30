@@ -4,6 +4,13 @@ import helmet from "helmet";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
+import authRoutes from "./routes/authRoutes.js";
+import campaignRoutes from "./routes/campaignRoutes.js";
+import donationRoutes from "./routes/donationRoutes.js";
+import shortageRoutes from "./routes/shortageRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+
 const app = express();
 
 // Middleware
@@ -18,11 +25,19 @@ app.use(cookieParser());
 app.use(helmet());
 app.use(morgan("dev"));
 
-// Test Route
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/campaigns", campaignRoutes);
+app.use("/api/donations", donationRoutes);
+app.use("/api/shortages", shortageRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/admin", adminRoutes);
+
+// Health check
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "Disaster Relief API is running..."
+    message: "Saviya Relief API is running...",
   });
 });
 

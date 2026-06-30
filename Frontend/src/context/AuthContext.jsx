@@ -1,0 +1,68 @@
+import { createContext, useContext, useEffect, useState } from "react";
+import { loginUser, logoutUser, registerUser, getMe } from "../services/authService.js";
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser]       = useState(() => {
+    try { return JSON.parse(localStorage.getItem("saviya_user")) || null; }
+    catch { return null; }
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState(null);
+
+  // On mount — verify token is still valid
+  useEffect(() => {
+    const token = localStorage.getItem("saviya_token");
+    if (!token) { setLoading(false); return; }
+
+    getMe()
+      .then(({ data }) => setUser(data.user))
+      .catch(() => clearAuth())
+      .finally(() => setLoading(false));
+  }, []);
+
+  const saveAuth = (token, userData) => {
+    localStorage.setItem("saviya_token", token);
+    localStorage.setItem("saviya_user", JSON.stringify(userData));
+    setUser(userData);
+    setError(null);
+  };
+
+  const clearAuth = () => {
+    localStorage.removeItem("saviya_token");
+    localStorage.removeItem("saviya_user");
+    setUser(null);
+  };
+
+  const login = async (credentials) => {
+    setError(null);
+    const { data } = await loginUser(credentials);
+    saveAuth(data.token, data.user);
+    return data.user;
+  };
+
+  const register = async (formData) => {
+    setError(null);
+    const { data } = await registerUser(formData);
+    saveAuth(data.token, data.user);
+    return data.user;
+  };
+
+  const logout = async () => {
+    try { await logoutUser(); } catch { /* ignore */ }
+    clearAuth();
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, loading, error, setError, login, register, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}
