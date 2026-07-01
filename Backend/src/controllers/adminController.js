@@ -109,6 +109,7 @@ export const getMapData = async (req, res) => {
         $group: {
           _id: "$district",
           campaigns: { $sum: 1 },
+          urgentCount: { $sum: { $cond: [{ $eq: ["$status", "urgent"] }, 1, 0] } },
           raised: { $sum: "$raisedAmount" },
           target: { $sum: "$targetAmount" },
           types: { $addToSet: "$type" },

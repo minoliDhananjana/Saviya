@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Input from "../../components/ui/Input.jsx";
+import logo from "../../assets/logo/saviya logo1.png";
 
 const ROLES = [
   { id: "donor",        label: "Donor",        icon: "favorite",      desc: "Donate & track" },
@@ -79,8 +80,11 @@ export default function LoginPage() {
       if (mode === "login") {
         user = await login({ email: data.email, password: data.password });
       } else {
-        // Only check confirm when the field is present (donor only)
-        if (data.confirm !== undefined && data.password !== data.confirm) {
+        // Only donor/volunteer forms render a confirm field — check by role,
+        // not by whether data.confirm is set, since react-hook-form keeps a
+        // stale value around after switching away from a role that had one.
+        const hasConfirmField = role === "donor" || role === "volunteer";
+        if (hasConfirmField && data.password !== data.confirm) {
           toast.error("Passwords do not match");
           setSubmitting(false);
           return;
@@ -106,7 +110,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid" style={{ gridTemplateColumns: "1.05fr 1fr" }}>
 
-      {/* ── Left brand panel ── */}
+      {/* Left brand panel*/}
       <div
         className="text-white flex flex-col relative overflow-hidden"
         style={{
@@ -122,12 +126,12 @@ export default function LoginPage() {
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 relative z-10 w-fit">
-          <div
-            className="w-10 h-10 rounded-[11px] grid place-items-center"
-            style={{ background: "#618764", boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)" }}
-          >
-            <span className="ms text-white text-[20px]">volunteer_activism</span>
-          </div>
+          <img
+            src={logo}
+            alt="Saviya"
+            className="w-10 h-10 rounded-[11px]"
+            style={{ objectFit: "cover", boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)" }}
+          />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600 }}>Saviya</div>
             <div style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#aebfae", fontWeight: 600 }}>
@@ -159,7 +163,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* ── Right form panel ── */}
+      {/* Right form panel*/}
       <div
         className="flex items-start justify-center overflow-y-auto"
         style={{ padding: "46px 40px", background: "#f6f7f4", maxHeight: "100vh" }}
@@ -226,16 +230,17 @@ export default function LoginPage() {
             })}
           </div>
 
-          {/* ── Form ── */}
+          {/*Form*/}
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
             <div className="flex flex-col gap-3.5">
 
-              {/* ─── LOGIN FORM ─── */}
+              {/*LOGIN FORM*/}
               {mode === "login" && (
                 <>
                   <Input
                     label="Email address"
                     type="email"
+
                     placeholder="you@email.lk"
                     icon="mail"
                     error={errors.email?.message}
@@ -266,7 +271,7 @@ export default function LoginPage() {
                 </>
               )}
 
-              {/* ─── REGISTER: DONOR ─── */}
+              {/*REGISTER: DONOR*/}
               {mode === "register" && role === "donor" && (
                 <>
                   <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#eef2ec", color: "#46604a", lineHeight: 1.5 }}>
@@ -307,7 +312,7 @@ export default function LoginPage() {
                 </>
               )}
 
-              {/* ─── REGISTER: ORGANISATION ─── */}
+              {/* REGISTER: ORGANISATION */}
               {mode === "register" && role === "organisation" && (
                 <>
                   <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#f4ecd6", color: "#7a5e1f", lineHeight: 1.5 }}>
@@ -363,7 +368,7 @@ export default function LoginPage() {
                 </>
               )}
 
-              {/* ─── REGISTER: VOLUNTEER ─── */}
+              {/* REGISTER: VOLUNTEER */}
               {mode === "register" && role === "volunteer" && (
                 <>
                   <div className="grid grid-cols-2 gap-3">
@@ -430,7 +435,7 @@ export default function LoginPage() {
                 </>
               )}
 
-              {/* ─── REGISTER: ADMIN ─── */}
+              {/* REGISTER: ADMIN */}
               {mode === "register" && role === "admin" && (
                 <>
                   <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#f7e7df", color: "#8a402a", lineHeight: 1.5 }}>

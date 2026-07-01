@@ -30,7 +30,11 @@ import ManageUsers       from "../pages/admin/ManageUsers.jsx";
 import DisasterMap       from "../pages/admin/DisasterMap.jsx";
 import Reports           from "../pages/admin/Reports.jsx";
 
-const LandingPage = lazy(() => import("../pages/LandingPage.jsx"));
+const LandingPage         = lazy(() => import("../pages/LandingPage.jsx"));
+const CampaignsPage       = lazy(() => import("../pages/CampaignsPage.jsx"));
+const CampaignDetailPage  = lazy(() => import("../pages/CampaignDetailPage.jsx"));
+const HowItWorksPage      = lazy(() => import("../pages/HowItWorksPage.jsx"));
+const AboutPage           = lazy(() => import("../pages/AboutPage.jsx"));
 
 const ROLE_HOME = {
   donor:        "/app/donor/dashboard",
@@ -58,6 +62,10 @@ export default function AppRoutes() {
       <Routes>
         {/* Public */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/campaigns" element={<CampaignsPage />} />
+        <Route path="/campaigns/:id" element={<CampaignDetailPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/about" element={<AboutPage />} />
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
 
         {/* Donor portal */}

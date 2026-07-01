@@ -61,8 +61,8 @@ export const checkIn = async (req, res) => {
 export const completeTask = async (req, res) => {
   try {
     const { hoursLogged } = req.body;
-    const task = await Task.findByIdAndUpdate(
-      req.params.id,
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, $or: [{ volunteer: req.user._id }, { organisation: req.user._id }] },
       { status: "Completed", hoursLogged: Number(hoursLogged) || 0 },
       { new: true }
     );

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import PublicLayout from "../components/layout/PublicLayout.jsx";
 
-// ─── Mock data ───────────────────────────────────────────────────────────────
+// Mock data 
 const CAMPAIGNS = [
   {
     id: 1, type: "Flood",     typeIcon: "flood",
@@ -82,33 +83,7 @@ const MAP_PINS = [
 const fmt = (n) =>
   n >= 1000000 ? `Rs ${(n / 1000000).toFixed(1)}M` : `Rs ${(n / 1000).toFixed(0)}K`;
 
-// ─── Logo component ───────────────────────────────────────────────────────────
-function Logo({ light = false }) {
-  return (
-    <Link to="/" className="flex items-center gap-3 no-underline" style={{ textDecoration: "none" }}>
-      <div
-        style={{
-          width: 39, height: 40, borderRadius: 11,
-          background: "#618764",
-          boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)",
-          display: "grid", placeItems: "center",
-        }}
-      >
-        <span className="ms text-white" style={{ fontSize: 20 }}>volunteer_activism</span>
-      </div>
-      <div style={{ lineHeight: 1.1 }}>
-        <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600, color: light ? "#fff" : "#27302a" }}>
-          Saviya
-        </div>
-        <div style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: light ? "#aebfae" : "#7c857d", fontWeight: 600 }}>
-          Relief Network · Sri Lanka
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-// ─── Campaign Card ────────────────────────────────────────────────────────────
+//  Campaign Card
 function CampaignCard({ c }) {
   const navigate = useNavigate();
   const pct = Math.round((c.raised / c.target) * 100);
@@ -169,7 +144,7 @@ function CampaignCard({ c }) {
   );
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
+//  Main Page 
 export default function LandingPage() {
   const navigate         = useNavigate();
   const [showBanner, setShowBanner] = useState(true);
@@ -181,9 +156,8 @@ export default function LandingPage() {
     : CAMPAIGNS.filter((c) => c.type === filterType);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f6f7f4" }}>
-
-      {/* ── 1. Critical Banner ── */}
+    <>
+      {/* 1. Critical Banner */}
       {showBanner && (
         <div style={{ background: "#3a2c26", color: "#f3e7e0", fontSize: 13.5, padding: "9px 22px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap", position: "relative" }}>
           <span className="ms" style={{ fontSize: 18, color: "#e8a07c" }}>warning</span>
@@ -200,30 +174,8 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* ── 2. Sticky Nav ── */}
-      <header style={{ position: "sticky", top: 0, zIndex: 40, background: "rgba(246,247,244,.88)", backdropFilter: "blur(12px)", borderBottom: "1px solid #e6e9e4" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "14px 28px", display: "flex", alignItems: "center", gap: 18 }}>
-          <Logo />
-          <nav style={{ display: "flex", alignItems: "center", gap: 36, fontSize: 14, color: "#46514a", fontWeight: 500, marginLeft: "auto" }}>
-            {["Home", "Campaigns", "How it Works", "About Us"].map((l) => (
-              <a key={l} href="#" style={{ cursor: "pointer", color: "#46514a", textDecoration: "none" }}
-                onMouseEnter={(e) => e.target.style.color = "#618764"}
-                onMouseLeave={(e) => e.target.style.color = "#46514a"}
-              >{l}</a>
-            ))}
-          </nav>
-          <div style={{ display: "flex", gap: 10, marginLeft: 24 }}>
-            <button onClick={() => navigate("/login")} style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 10, padding: "9px 16px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}>
-              Login
-            </button>
-            <button onClick={() => navigate("/login")} style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 10, padding: "9px 18px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer", boxShadow: "0 6px 16px -6px rgba(97,135,100,.7)" }}>
-              Register
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* ── 3. Hero ── */}
+      <PublicLayout>
+      {/* 3. Hero */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "60px 28px 46px", display: "grid", gridTemplateColumns: "1.02fr .98fr", gap: 56, alignItems: "center" }}>
         {/* Left */}
         <div>
@@ -308,7 +260,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 4. Impact Band ── */}
+      {/*  4. Impact Band  */}
       <section style={{ maxWidth: 1200, margin: "18px auto 0", padding: "0 28px" }}>
         <div style={{ background: "#212a24", borderRadius: 20, padding: "30px 36px", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24, color: "#fff" }}>
           {[
@@ -325,7 +277,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 5. Active Campaigns ── */}
+      {/*  5. Active Campaigns  */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "62px 28px 20px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 24, flexWrap: "wrap" }}>
           <div>
@@ -360,7 +312,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 6. How It Works ── */}
+      {/*  6. How It Works  */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "62px 28px" }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#618764", marginBottom: 8 }}>How it works</div>
@@ -379,7 +331,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 7. Field Photos Gallery ── */}
+      {/* 7. Field Photos Gallery */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "30px 28px 62px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 26, flexWrap: "wrap" }}>
           <div>
@@ -417,7 +369,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 8. Transparency + Map ── */}
+      {/*  8. Transparency + Map  */}
       <section style={{ background: "#eef1ec", borderTop: "1px solid #e2e6df", borderBottom: "1px solid #e2e6df" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 28px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 52, alignItems: "center" }}>
           {/* Left */}
@@ -476,7 +428,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── 9. Role CTAs ── */}
+      {/*  9. Role CTAs  */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 28px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
           <div style={{ background: "linear-gradient(135deg,#2f4a33,#4a6b50)", borderRadius: 20, padding: "38px 36px", color: "#fff" }}>
@@ -501,47 +453,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* ── 10. Footer ── */}
-      <footer style={{ background: "#212a24", color: "#cdd6cc" }}>
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "54px 28px 30px", display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr 1fr", gap: 30 }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 14 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: "#618764", display: "grid", placeItems: "center" }}>
-                <span className="ms text-white" style={{ fontSize: 18 }}>volunteer_activism</span>
-              </div>
-              <div style={{ fontFamily: "'Newsreader',serif", fontSize: 19, fontWeight: 600, color: "#fff" }}>Saviya</div>
-            </div>
-            <p style={{ fontSize: 13.5, lineHeight: 1.6, maxWidth: 280, margin: "0 0 14px" }}>
-              Sri Lanka's transparent disaster relief network — connecting donors, organisations and volunteers.
-            </p>
-            <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 12.5, color: "#9aa69b" }}>
-              <span className="ms" style={{ fontSize: 16 }}>language</span>Available in English &amp; සිංහල
-            </div>
-          </div>
-          {[
-            { heading: "Platform",     links: ["Campaigns", "Transparency", "Disaster map", "About Us"] },
-            { heading: "Get involved", links: ["Donate", "Register org", "Volunteer"] },
-            { heading: "Trust",        links: ["Security", "Verification", "Reports"] },
-          ].map((col) => (
-            <div key={col.heading}>
-              <div style={{ fontWeight: 600, color: "#fff", fontSize: 14, marginBottom: 13 }}>{col.heading}</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 9, fontSize: 13.5 }}>
-                {col.links.map((l) => (
-                  <a key={l} onClick={() => navigate("/login")} style={{ cursor: "pointer", color: "#cdd6cc", textDecoration: "none" }}
-                    onMouseEnter={(e) => e.target.style.color = "#fff"}
-                    onMouseLeave={(e) => e.target.style.color = "#cdd6cc"}
-                  >{l}</a>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        <div style={{ borderTop: "1px solid #344036", padding: "18px 28px", textAlign: "center", fontSize: 12.5, color: "#8a958b" }}>
-          © 2026 Saviya Relief Network · Colombo, Sri Lanka · Secured by Stripe &amp; PayPal
-        </div>
-      </footer>
-
-    </div>
+      </PublicLayout>
+    </>
   );
 }

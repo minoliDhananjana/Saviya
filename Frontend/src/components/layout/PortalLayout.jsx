@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import toast from "react-hot-toast";
+import logo from "../../assets/logo/saviya logo1.png";
 
 const NAV_ITEMS = {
   donor: [
@@ -68,9 +69,11 @@ export default function PortalLayout({ children, title, subtitle, actions }) {
       <aside style={{ width: 248, flexShrink: 0, background: "#fbfcfa", borderRight: "1px solid #e6e9e4", display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "100vh" }}>
         {/* Logo */}
         <Link to="/" style={{ padding: "20px 20px 16px", display: "flex", alignItems: "center", gap: 11, cursor: "pointer", textDecoration: "none" }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: "#618764", display: "grid", placeItems: "center", boxShadow: "0 4px 10px -4px rgba(97,135,100,.55)" }}>
-            <span className="ms" style={{ fontSize: 18, color: "#fff" }}>volunteer_activism</span>
-          </div>
+          <img
+            src={logo}
+            alt="Saviya"
+            style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", boxShadow: "0 4px 10px -4px rgba(97,135,100,.55)" }}
+          />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, color: "#1f2622" }}>Saviya</div>
             <div style={{ fontSize: 9.5, letterSpacing: ".14em", textTransform: "uppercase", color: "#7c857d", fontWeight: 600 }}>Relief Network</div>

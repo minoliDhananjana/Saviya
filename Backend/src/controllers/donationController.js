@@ -46,6 +46,9 @@ export const getMyDonations = async (req, res) => {
 // GET /api/donations/campaign/:id  — org only
 export const getCampaignDonations = async (req, res) => {
   try {
+    const campaign = await Campaign.findOne({ _id: req.params.id, organisation: req.user._id });
+    if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
+
     const donations = await Donation.find({ campaign: req.params.id })
       .populate("donor", "name email")
       .sort({ createdAt: -1 });

@@ -1,6 +1,18 @@
 import User from "../model/User.js";
 import generateToken from "../utils/generateToken.js";
 
+const formatUser = (user) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  isVerified: user.isVerified,
+  verificationStatus: user.verificationStatus,
+  orgName: user.orgName,
+  registrationNo: user.registrationNo,
+  district: user.district,
+});
+
 // @desc    Register user
 // @route   POST /api/auth/register
 // @access  Public
@@ -66,14 +78,7 @@ export const register = async (req, res) => {
     res.status(201).json({
       success: true,
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isVerified: user.isVerified,
-        verificationStatus: user.verificationStatus,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -110,16 +115,7 @@ export const login = async (req, res) => {
     res.json({
       success: true,
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isVerified: user.isVerified,
-        verificationStatus: user.verificationStatus,
-        orgName: user.orgName,
-        district: user.district,
-      },
+      user: formatUser(user),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

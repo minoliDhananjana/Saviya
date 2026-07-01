@@ -50,7 +50,8 @@ export default function DonateModal({ campaign, onClose }) {
   const [centreId, setCentreId] = useState(null);
   const [pickup,   setPickup]   = useState({ address: "", date: "", time: "Morning (8am–12pm)" });
   const [step,     setStep]     = useState("form"); // form | success
-  const [receiptNo]             = useState(`RCP-${Date.now().toString().slice(-6)}`);
+  const [receiptNo, setReceiptNo] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const finalAmount = custom ? Number(custom) : amount;
   const filteredCentres = type === "cash" ? [] : CENTRES.filter((c) => c.accepts.includes(type));
@@ -59,18 +60,22 @@ export default function DonateModal({ campaign, onClose }) {
     if (type === "cash" && !finalAmount) { toast.error("Choose or enter an amount"); return; }
     if (type !== "cash" && delivery === "dropoff" && !centreId) { toast.error("Select a collection centre"); return; }
     if (type !== "cash" && delivery === "pickup" && !pickup.address) { toast.error("Enter pickup address"); return; }
+    setSubmitting(true);
     try {
       const donationType = type === "cash" ? "Cash" : type.charAt(0).toUpperCase() + type.slice(1);
-      await createDonation({
+      const donation = await createDonation({
         campaignId: campaign?._id,
         type: donationType,
         amount: type === "cash" ? finalAmount : 0,
         paymentMethod: type === "cash" ? method : undefined,
       });
-    } catch {
-      // If no auth / API not ready, show success anyway for demo
+      setReceiptNo(donation.receiptNo);
+      setStep("success");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-    setStep("success");
   };
 
   const tint = campaign?.tint || "linear-gradient(135deg,#39606b,#6c9aa0)";
@@ -230,10 +235,11 @@ export default function DonateModal({ campaign, onClose }) {
               <button
                 type="button"
                 onClick={handleSubmit}
-                style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(97,135,100,.7)" }}
+                disabled={submitting}
+                style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: submitting ? "default" : "pointer", opacity: submitting ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(97,135,100,.7)" }}
               >
-                <span className="ms" style={{ fontSize: 20 }}>favorite</span>
-                {type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
+                <span className={`ms ${submitting ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{submitting ? "progress_activity" : "favorite"}</span>
+                {submitting ? "Processing…" : type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
               </button>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, fontSize: 11.5, color: "#8a948b" }}>
                 <span className="ms" style={{ fontSize: 15 }}>verified</span>Verified org · Stripe &amp; PayPal secured
