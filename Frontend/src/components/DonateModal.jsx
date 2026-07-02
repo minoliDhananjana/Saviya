@@ -1,18 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import { createDonation } from "../services/donationService.js";
+import { fetchNearbyOrganisations } from "../services/organisationService.js";
 
 const PRESETS  = [2500, 5000, 10000, 25000];
 const METHODS  = [
-  { id: "stripe",  label: "Stripe",  icon: "credit_card" },
-  { id: "paypal",  label: "PayPal",  icon: "account_balance_wallet" },
-  { id: "local",   label: "Local gateway", icon: "smartphone" },
-];
-const CENTRES  = [
-  { id: 1, name: "Colombo Collection Hub",    dist: "0.8 km", hours: "8am – 6pm",   accepts: ["food","medicine","clothes"] },
-  { id: 2, name: "Dehiwala Drop-off Point",   dist: "2.3 km", hours: "9am – 5pm",   accepts: ["food","clothes"] },
-  { id: 3, name: "Nugegoda Medical Store",    dist: "3.1 km", hours: "24 hours",     accepts: ["medicine"] },
-  { id: 4, name: "Ratnapura Relief Centre",   dist: "80 km",  hours: "7am – 7pm",   accepts: ["food","medicine","clothes"] },
+  { id: "stripe",       label: "Stripe",               icon: "credit_card" },
+  { id: "paypal",       label: "PayPal",               icon: "account_balance_wallet" },
+  { id: "local",        label: "Local gateway",        icon: "smartphone" },
+  { id: "online_bank",  label: "Online Bank Transfer", icon: "swap_horiz" },
+  { id: "bank",         label: "Bank Deposit",         icon: "account_balance" },
 ];
 const TYPE_ITEMS = [
   { id: "cash",     label: "Cash",     icon: "payments" },
@@ -46,19 +43,48 @@ export default function DonateModal({ campaign, onClose }) {
   const [amount,   setAmount]   = useState(5000);
   const [custom,   setCustom]   = useState("");
   const [method,   setMethod]   = useState("stripe");
+  const [depositReference, setDepositReference] = useState("");
   const [delivery, setDelivery] = useState("dropoff");
   const [centreId, setCentreId] = useState(null);
   const [pickup,   setPickup]   = useState({ address: "", date: "", time: "Morning (8am–12pm)" });
   const [step,     setStep]     = useState("form"); // form | success
-  const [receiptNo, setReceiptNo] = useState(null);
+  const [receiptNo, setReceiptNo]   = useState(null);
+  const [donationStatus, setDonationStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const [nearbyOrgs, setNearbyOrgs]   = useState([]);
+  const [nearbyState, setNearbyState] = useState("idle"); // idle | locating | loading | done | error
+
   const finalAmount = custom ? Number(custom) : amount;
-  const filteredCentres = type === "cash" ? [] : CENTRES.filter((c) => c.accepts.includes(type));
+  const bankDetails = campaign?.organisation?.bankDetails;
+
+  // Find nearby verified relief organisations for in-kind drop-off using the
+  // donor's live location — replaces the old hardcoded centre list.
+  useEffect(() => {
+    if (type === "cash" || delivery !== "dropoff" || nearbyState !== "idle") return;
+    if (!navigator.geolocation) { setNearbyState("error"); return; }
+
+    setNearbyState("locating");
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        setNearbyState("loading");
+        try {
+          const orgs = await fetchNearbyOrganisations(pos.coords.latitude, pos.coords.longitude, 100);
+          setNearbyOrgs(orgs);
+          setNearbyState("done");
+        } catch {
+          setNearbyState("error");
+        }
+      },
+      () => setNearbyState("error"),
+      { timeout: 8000 }
+    );
+  }, [type, delivery, nearbyState]);
 
   const handleSubmit = async () => {
     if (type === "cash" && !finalAmount) { toast.error("Choose or enter an amount"); return; }
-    if (type !== "cash" && delivery === "dropoff" && !centreId) { toast.error("Select a collection centre"); return; }
+    if (type === "cash" && (method === "bank" || method === "online_bank") && !depositReference.trim()) { toast.error("Enter your deposit slip / reference number"); return; }
+    if (type !== "cash" && delivery === "dropoff" && !centreId) { toast.error("Select a nearby organisation"); return; }
     if (type !== "cash" && delivery === "pickup" && !pickup.address) { toast.error("Enter pickup address"); return; }
     setSubmitting(true);
     try {
@@ -67,9 +93,11 @@ export default function DonateModal({ campaign, onClose }) {
         campaignId: campaign?._id,
         type: donationType,
         amount: type === "cash" ? finalAmount : 0,
-        paymentMethod: type === "cash" ? method : undefined,
+        paymentMethod: type === "cash" ? (method === "bank" ? "bank_deposit" : method === "online_bank" ? "online_bank_transfer" : method) : undefined,
+        depositReference: type === "cash" && (method === "bank" || method === "online_bank") ? depositReference.trim() : undefined,
       });
       setReceiptNo(donation.receiptNo);
+      setDonationStatus(donation.status);
       setStep("success");
     } catch (err) {
       toast.error(err.response?.data?.message || "Something went wrong. Please try again.");
@@ -145,6 +173,46 @@ export default function DonateModal({ campaign, onClose }) {
                       </button>
                     ))}
                   </div>
+
+                  {/* Bank deposit / online bank transfer details */}
+                  {(method === "bank" || method === "online_bank") && (
+                    <div style={{ marginBottom: 22 }}>
+                      {bankDetails?.accountNumber ? (
+                        <div style={{ background: "#f6f7f4", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", marginBottom: 8 }}>
+                            {method === "online_bank" ? "Transfer to this account via internet banking" : "Deposit to this account"}
+                          </div>
+                          {[
+                            ["Bank", bankDetails.bankName],
+                            ["Account name", bankDetails.accountName],
+                            ["Account number", bankDetails.accountNumber],
+                            ["Branch", bankDetails.branch],
+                          ].filter(([, v]) => v).map(([label, value]) => (
+                            <div key={label} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0" }}>
+                              <span style={{ color: "#7c857d" }}>{label}</span>
+                              <span style={{ fontWeight: 600, color: "#27302a" }}>{value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div style={{ padding: "12px 14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13, marginBottom: 12 }}>
+                          This organisation hasn't added bank account details yet — try another payment method.
+                        </div>
+                      )}
+                      <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>
+                        {method === "online_bank" ? "Transaction / reference number" : "Deposit slip / reference number"}
+                      </label>
+                      <input
+                        placeholder={method === "online_bank" ? "e.g. TXN123456 or bank reference" : "e.g. slip no. or bank reference"}
+                        value={depositReference}
+                        onChange={(e) => setDepositReference(e.target.value)}
+                        style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }}
+                      />
+                      <div style={{ fontSize: 11.5, color: "#8a948b", marginTop: 8, lineHeight: 1.5 }}>
+                        Your donation will show as <b>pending</b> until the organisation confirms the deposit was received.
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -165,28 +233,40 @@ export default function DonateModal({ campaign, onClose }) {
                     ))}
                   </div>
 
-                  {/* Drop off — centre list */}
+                  {/* Drop off — nearest verified organisations, by real location */}
                   {delivery === "dropoff" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 18 }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", marginBottom: 4 }}>Nearest collection points — accepts <b>{type}</b></div>
-                      {filteredCentres.length === 0
-                        ? <div style={{ padding: "14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>No centres in your area accept {type} donations currently.</div>
-                        : filteredCentres.map((c) => (
-                          <button
-                            key={c.id}
-                            type="button"
-                            onClick={() => setCentreId(c.id)}
-                            style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 14px", borderRadius: 12, border: centreId === c.id ? "2px solid #618764" : "1.5px solid #e0e5df", background: centreId === c.id ? "#e6efe6" : "#fff", cursor: "pointer", textAlign: "left" }}
-                          >
-                            <span className="ms" style={{ fontSize: 20, color: centreId === c.id ? "#618764" : "#97a098", marginTop: 1 }}>warehouse</span>
-                            <div>
-                              <div style={{ fontWeight: 600, fontSize: 14, color: centreId === c.id ? "#2f4a33" : "#27302a" }}>{c.name}</div>
-                              <div style={{ fontSize: 12, color: "#7c857d", marginTop: 2 }}>{c.dist} · Open {c.hours}</div>
-                            </div>
-                            {centreId === c.id && <span className="ms" style={{ fontSize: 18, color: "#618764", marginLeft: "auto" }}>check_circle</span>}
-                          </button>
-                        ))
-                      }
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", marginBottom: 4 }}>Nearest verified relief organisations</div>
+                      {(nearbyState === "locating" || nearbyState === "loading") && (
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#f6f7f4", color: "#6b756d", fontSize: 13 }}>
+                          {nearbyState === "locating" ? "Finding your location…" : "Looking up nearby organisations…"}
+                        </div>
+                      )}
+                      {nearbyState === "error" && (
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                          Couldn't get your location. Enable location access in your browser, or choose "Request pickup" instead.
+                        </div>
+                      )}
+                      {nearbyState === "done" && nearbyOrgs.length === 0 && (
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                          No verified organisations found within 100km. Try "Request pickup" instead.
+                        </div>
+                      )}
+                      {nearbyState === "done" && nearbyOrgs.map((o) => (
+                        <button
+                          key={o._id}
+                          type="button"
+                          onClick={() => setCentreId(o._id)}
+                          style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 14px", borderRadius: 12, border: centreId === o._id ? "2px solid #618764" : "1.5px solid #e0e5df", background: centreId === o._id ? "#e6efe6" : "#fff", cursor: "pointer", textAlign: "left" }}
+                        >
+                          <span className="ms" style={{ fontSize: 20, color: centreId === o._id ? "#618764" : "#97a098", marginTop: 1 }}>warehouse</span>
+                          <div>
+                            <div style={{ fontWeight: 600, fontSize: 14, color: centreId === o._id ? "#2f4a33" : "#27302a" }}>{o.orgName}</div>
+                            <div style={{ fontSize: 12, color: "#7c857d", marginTop: 2 }}>{o.distanceKm} km away{o.district ? ` · ${o.district}` : ""}</div>
+                          </div>
+                          {centreId === o._id && <span className="ms" style={{ fontSize: 18, color: "#618764", marginLeft: "auto" }}>check_circle</span>}
+                        </button>
+                      ))}
                     </div>
                   )}
 
@@ -242,20 +322,26 @@ export default function DonateModal({ campaign, onClose }) {
                 {submitting ? "Processing…" : type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
               </button>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, fontSize: 11.5, color: "#8a948b" }}>
-                <span className="ms" style={{ fontSize: 15 }}>verified</span>Verified org · Stripe &amp; PayPal secured
+                <span className="ms" style={{ fontSize: 15 }}>verified</span>Verified org · Stripe, PayPal &amp; bank deposit accepted
               </div>
             </>
           ) : (
             /* SUCCESS */
             <div style={{ textAlign: "center" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#e3f0e6", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
-                <span className="ms" style={{ fontSize: 34, color: "#2f6b41" }}>check_circle</span>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: donationStatus === "Pending" ? "#f4ecd6" : "#e3f0e6", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+                <span className="ms" style={{ fontSize: 34, color: donationStatus === "Pending" ? "#9a7423" : "#2f6b41" }}>{donationStatus === "Pending" ? "hourglass_top" : "check_circle"}</span>
               </div>
               <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 24, fontWeight: 600, margin: "0 0 6px" }}>
-                {type === "cash" ? "Donation confirmed!" : delivery === "dropoff" ? "Drop-off reference ready!" : "Pickup scheduled!"}
+                {donationStatus === "Pending" && type === "cash" ? "Donation recorded — pending confirmation"
+                  : donationStatus === "Pending" && delivery === "dropoff" ? "Drop-off recorded — pending confirmation"
+                  : donationStatus === "Pending" && delivery === "pickup" ? "Pickup scheduled — pending confirmation"
+                  : "Donation confirmed!"}
               </h2>
               <p style={{ fontSize: 14, color: "#6b756d", margin: "0 0 22px" }}>
-                {type === "cash" ? "Your payment has been processed successfully." : delivery === "dropoff" ? "Show this reference at the collection centre." : "Our team will coordinate the pickup."}
+                {donationStatus === "Pending" && type === "cash" ? "The organisation will confirm once your bank deposit is received."
+                  : donationStatus === "Pending" && delivery === "dropoff" ? "Show this reference at the collection centre — the organisation will confirm once received."
+                  : donationStatus === "Pending" && delivery === "pickup" ? "Our team will coordinate the pickup and confirm once received."
+                  : "Your payment has been processed successfully."}
               </p>
               <div style={{ background: "#f6f7f4", borderRadius: 14, padding: "18px 20px", textAlign: "left", marginBottom: 22 }}>
                 {[
@@ -265,8 +351,9 @@ export default function DonateModal({ campaign, onClose }) {
                   type === "cash"
                     ? { label: "Amount",  value: `Rs ${finalAmount.toLocaleString()}` }
                     : { label: "Type",    value: type.charAt(0).toUpperCase() + type.slice(1) },
-                  { label: "Status",      value: type === "cash" ? "Payment confirmed" : delivery === "dropoff" ? "Awaiting drop-off" : "Pickup scheduled" },
-                ].map((r) => (
+                  method === "bank" && type === "cash" ? { label: "Reference", value: depositReference } : null,
+                  { label: "Status",      value: donationStatus === "Pending" ? "Pending organisation confirmation" : type === "cash" ? "Payment confirmed" : delivery === "dropoff" ? "Awaiting drop-off" : "Pickup scheduled" },
+                ].filter(Boolean).map((r) => (
                   <div key={r.label} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #e6e9e4" }}>
                     <span style={{ color: "#7c857d" }}>{r.label}</span>
                     <span style={{ fontWeight: 600, color: "#27302a" }}>{r.value}</span>

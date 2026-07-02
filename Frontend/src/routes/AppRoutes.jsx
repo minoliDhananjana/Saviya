@@ -4,7 +4,11 @@ import { useAuth } from "../context/AuthContext.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import Spinner from "../components/ui/Spinner.jsx";
 
-import LoginPage       from "../pages/auth/LoginPage.jsx";
+import LoginPage                from "../pages/auth/LoginPage.jsx";
+import AdminLoginPage           from "../pages/auth/AdminLoginPage.jsx";
+import ForgotPasswordPage       from "../pages/auth/ForgotPasswordPage.jsx";
+import ResetPasswordPage        from "../pages/auth/ResetPasswordPage.jsx";
+import RegistrationPendingPage  from "../pages/auth/RegistrationPendingPage.jsx";
 import DonorDashboard  from "../pages/donor/DonorDashboard.jsx";
 import BrowseCampaigns from "../pages/donor/BrowseCampaigns.jsx";
 import CampaignDetail  from "../pages/donor/CampaignDetail.jsx";
@@ -67,6 +71,10 @@ export default function AppRoutes() {
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+        <Route path="/forgot-password"       element={<ForgotPasswordPage />} />
+        <Route path="/reset-password"        element={<ResetPasswordPage />} />
+        <Route path="/registration-pending"  element={<RegistrationPendingPage />} />
+        <Route path="/Admin" element={<AdminLoginPage />} />
 
         {/* Donor portal */}
         <Route path="/app/donor/dashboard"  element={<ProtectedRoute allowedRoles={["donor"]}><DonorDashboard  /></ProtectedRoute>} />

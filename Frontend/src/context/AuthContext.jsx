@@ -35,6 +35,16 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  // Merge a partial update (e.g. after saving bank details/location) into the
+  // cached user without a full re-login.
+  const updateUser = (partial) => {
+    setUser((prev) => {
+      const next = { ...prev, ...partial };
+      localStorage.setItem("saviya_user", JSON.stringify(next));
+      return next;
+    });
+  };
+
   const login = async (credentials) => {
     setError(null);
     const { data } = await loginUser(credentials);
@@ -55,7 +65,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, setError, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, error, setError, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

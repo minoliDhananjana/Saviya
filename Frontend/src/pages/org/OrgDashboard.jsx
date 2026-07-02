@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import useFetch from "../../hooks/useFetch.js";
 import { fetchOrgCampaigns } from "../../services/campaignService.js";
 import { fetchOrgShortages } from "../../services/shortageService.js";
+import { updateBankDetails, updateOrgLocation } from "../../services/organisationService.js";
 
 function fmt(n) {
   if (n >= 1000000) return `Rs ${(n / 1000000).toFixed(1)}M`;
@@ -135,6 +137,95 @@ export default function OrgDashboard() {
           </button>
         </div>
       </div>
+
+      <OrgSettings />
     </PortalLayout>
+  );
+}
+
+function OrgSettings() {
+  const { user, updateUser } = useAuth();
+  const [bank, setBank] = useState({
+    bankName: user?.bankDetails?.bankName || "",
+    accountName: user?.bankDetails?.accountName || "",
+    accountNumber: user?.bankDetails?.accountNumber || "",
+    branch: user?.bankDetails?.branch || "",
+  });
+  const [savingBank, setSavingBank] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationSet, setLocationSet] = useState(!!user?.location?.coordinates);
+
+  const saveBankDetails = async () => {
+    setSavingBank(true);
+    try {
+      const saved = await updateBankDetails(bank);
+      updateUser({ bankDetails: saved });
+      toast.success("Bank details saved — donors can now use Bank Deposit");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to save bank details");
+    } finally {
+      setSavingBank(false);
+    }
+  };
+
+  const shareLocation = () => {
+    if (!navigator.geolocation) { toast.error("Geolocation not supported in this browser"); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const saved = await updateOrgLocation(pos.coords.latitude, pos.coords.longitude);
+          updateUser({ location: saved });
+          setLocationSet(true);
+          toast.success("Location saved — donors nearby can now find you");
+        } catch (err) {
+          toast.error(err.response?.data?.message || "Failed to save location");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => { toast.error("Couldn't get your location — check browser permissions"); setLocating(false); },
+      { timeout: 8000 }
+    );
+  };
+
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 18, marginTop: 18 }}>
+      {/* Bank details */}
+      <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
+        <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 4px" }}>Bank deposit details</h3>
+        <p style={{ fontSize: 12.5, color: "#7c857d", margin: "0 0 16px" }}>Shown to donors who choose "Bank Deposit" when donating to your campaigns.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+          <input placeholder="Bank name" value={bank.bankName} onChange={(e) => setBank((b) => ({ ...b, bankName: e.target.value }))}
+            style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "10px 12px", font: "400 13.5px 'Hanken Grotesk'", outline: "none" }} />
+          <input placeholder="Account name" value={bank.accountName} onChange={(e) => setBank((b) => ({ ...b, accountName: e.target.value }))}
+            style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "10px 12px", font: "400 13.5px 'Hanken Grotesk'", outline: "none" }} />
+          <input placeholder="Account number" value={bank.accountNumber} onChange={(e) => setBank((b) => ({ ...b, accountNumber: e.target.value }))}
+            style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "10px 12px", font: "400 13.5px 'Hanken Grotesk'", outline: "none" }} />
+          <input placeholder="Branch" value={bank.branch} onChange={(e) => setBank((b) => ({ ...b, branch: e.target.value }))}
+            style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "10px 12px", font: "400 13.5px 'Hanken Grotesk'", outline: "none" }} />
+        </div>
+        <button onClick={saveBankDetails} disabled={savingBank}
+          style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 10, padding: "10px 16px", font: "600 13.5px 'Hanken Grotesk'", cursor: savingBank ? "default" : "pointer", opacity: savingBank ? 0.7 : 1 }}>
+          {savingBank ? "Saving…" : "Save bank details"}
+        </button>
+      </div>
+
+      {/* Location */}
+      <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
+        <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 4px" }}>Relief centre location</h3>
+        <p style={{ fontSize: 12.5, color: "#7c857d", margin: "0 0 16px" }}>Lets nearby donors find you for in-kind (food, medicine, clothes) drop-offs.</p>
+        {locationSet && (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#2f6b41", marginBottom: 12 }}>
+            <span className="ms" style={{ fontSize: 16 }}>check_circle</span>Location saved
+          </div>
+        )}
+        <button onClick={shareLocation} disabled={locating}
+          style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 10, padding: "10px 16px", font: "600 13.5px 'Hanken Grotesk'", cursor: locating ? "default" : "pointer", display: "flex", alignItems: "center", gap: 8 }}>
+          <span className="ms" style={{ fontSize: 17 }}>my_location</span>
+          {locating ? "Getting location…" : locationSet ? "Update my location" : "Share my location"}
+        </button>
+      </div>
+    </div>
   );
 }

@@ -10,6 +10,7 @@ import donationRoutes from "./routes/donationRoutes.js";
 import shortageRoutes from "./routes/shortageRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import organisationRoutes from "./routes/organisationRoutes.js";
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use("/api/donations", donationRoutes);
 app.use("/api/shortages", shortageRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/organisations", organisationRoutes);
 
 // Health check
 app.get("/", (req, res) => {

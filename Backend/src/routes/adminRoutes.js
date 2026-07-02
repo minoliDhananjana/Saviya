@@ -3,6 +3,8 @@ import { protect, authorize } from "../middleware/authMiddleware.js";
 import {
   getDashboardStats,
   getPendingOrgs,
+  getPendingRegistrations,
+  approveRegistration,
   verifyOrg,
   getAllUsers,
   toggleUserActive,
@@ -15,6 +17,8 @@ const router = express.Router();
 router.use(protect, authorize("admin"));
 
 router.get("/dashboard", getDashboardStats);
+router.get("/registrations/pending", getPendingRegistrations);
+router.patch("/registrations/:id/approve", approveRegistration);
 router.get("/orgs/pending", getPendingOrgs);
 router.patch("/orgs/:id/verify", verifyOrg);
 router.get("/users", getAllUsers);

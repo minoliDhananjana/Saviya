@@ -8,6 +8,7 @@ const donationSchema = new mongoose.Schema(
     type:          { type: String, enum: ["Cash","Food","Medicine","Clothes"], required: true },
     amount:        { type: Number, default: 0 },
     paymentMethod: { type: String },
+    depositReference: { type: String, trim: true }, // slip/reference no. for bank deposits
     status:        { type: String, enum: ["Pending","Confirmed","Delivered"], default: "Confirmed" },
     receiptNo:     { type: String },
     isAnonymous:   { type: Boolean, default: false },
@@ -15,11 +16,10 @@ const donationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-donationSchema.pre("save", function (next) {
+donationSchema.pre("save", function () {
   if (this.isNew) {
     this.receiptNo = `RCP-${Date.now().toString().slice(-6)}`;
   }
-  next();
 });
 
 export default mongoose.model("Donation", donationSchema);

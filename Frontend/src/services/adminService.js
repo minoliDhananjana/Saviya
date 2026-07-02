@@ -3,6 +3,12 @@ import api from "./api.js";
 export const fetchDashboardStats = () =>
   api.get("/admin/dashboard").then((r) => r.data.stats);
 
+export const fetchPendingRegistrations = () =>
+  api.get("/admin/registrations/pending").then((r) => r.data.registrations);
+
+export const approveRegistration = (id, action) =>
+  api.patch(`/admin/registrations/${id}/approve`, { action }).then((r) => r.data.user);
+
 export const fetchPendingOrgs = () =>
   api.get("/admin/orgs/pending").then((r) => r.data.orgs);
 

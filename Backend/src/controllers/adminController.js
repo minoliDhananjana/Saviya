@@ -1,24 +1,48 @@
 import User from "../model/User.js";
 import Campaign from "../model/Campaign.js";
 import Donation from "../model/Donation.js";
+import { sendEmail } from "../services/emailService.js";
 
 // GET /api/admin/dashboard
 export const getDashboardStats = async (req, res) => {
   try {
-    const [totalUsers, totalCampaigns, pendingOrgs, donations] = await Promise.all([
-      User.countDocuments({ role: { $ne: "admin" } }),
-      Campaign.countDocuments(),
-      User.countDocuments({ role: "organisation", verificationStatus: "pending" }),
-      Donation.find({ type: "Cash" }),
+    const [
+      totalDonors,
+      totalVolunteers,
+      totalOrganisations,
+      pendingApprovals,
+      activeCampaigns,
+      donations,
+    ] = await Promise.all([
+      User.countDocuments({ role: "donor",        verificationStatus: "approved" }),
+      User.countDocuments({ role: "volunteer",    verificationStatus: "approved" }),
+      User.countDocuments({ role: "organisation", verificationStatus: "approved" }),
+      User.countDocuments({ role: { $in: ["volunteer", "organisation"] }, verificationStatus: "pending" }),
+      Campaign.countDocuments({ status: { $in: ["active", "urgent"] } }),
+      Donation.find({ type: "Cash", status: "Confirmed" }),
     ]);
-    const totalRaised = donations.reduce((sum, d) => sum + (d.amount || 0), 0);
-    res.json({ success: true, stats: { totalUsers, totalCampaigns, pendingOrgs, totalRaised } });
+
+    const totalRaised        = donations.reduce((s, d) => s + (d.amount || 0), 0);
+    const totalDonationCount = donations.length;
+
+    res.json({
+      success: true,
+      stats: {
+        totalDonors,
+        totalVolunteers,
+        totalOrganisations,
+        totalRaised,
+        totalDonationCount,
+        activeCampaigns,
+        pendingApprovals,
+      },
+    });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 };
 
-// GET /api/admin/orgs/pending
+// GET /api/admin/orgs/pending  (kept for backwards compat — orgs only)
 export const getPendingOrgs = async (req, res) => {
   try {
     const orgs = await User.find({ role: "organisation", verificationStatus: "pending" })
@@ -30,10 +54,52 @@ export const getPendingOrgs = async (req, res) => {
   }
 };
 
-// PATCH /api/admin/orgs/:id/verify
-export const verifyOrg = async (req, res) => {
+// GET /api/admin/registrations/pending  — unified queue: orgs + volunteers
+export const getPendingRegistrations = async (req, res) => {
+  try {
+    const pending = await User.find({
+      role: { $in: ["organisation", "volunteer"] },
+      verificationStatus: "pending",
+    })
+      .select("-password")
+      .sort({ createdAt: -1 });
+    res.json({ success: true, registrations: pending });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// PATCH /api/admin/registrations/:id/approve  — unified approve/reject
+export const approveRegistration = async (req, res) => {
   try {
     const { action } = req.body; // "approve" | "reject"
+    const update = action === "approve"
+      ? { verificationStatus: "approved", isVerified: true,  isActive: true }
+      : { verificationStatus: "rejected", isVerified: false, isActive: false };
+
+    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true }).select("-password");
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+    // Send approval/rejection email (async — don't wait)
+    if (action === "approve") {
+      if (user.role === "organisation") {
+        sendEmail(user.email, "orgApproved", user);
+      } else if (user.role === "volunteer") {
+        sendEmail(user.email, "volunteerApproved", user);
+      }
+    }
+    // Note: rejection emails can be added later if needed
+
+    res.json({ success: true, user });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// PATCH /api/admin/orgs/:id/verify  (kept for backwards compat)
+export const verifyOrg = async (req, res) => {
+  try {
+    const { action } = req.body;
     const update = action === "approve"
       ? { verificationStatus: "approved", isVerified: true }
       : { verificationStatus: "rejected", isVerified: false };
@@ -82,7 +148,7 @@ export const getReportsSummary = async (req, res) => {
         { $group: { _id: "$type", count: { $sum: 1 }, total: { $sum: "$amount" } } },
       ]),
       Donation.aggregate([
-        { $match: { type: "Cash" } },
+        { $match: { type: "Cash", status: "Confirmed" } },
         {
           $group: {
             _id: { year: { $year: "$createdAt" }, month: { $month: "$createdAt" } },

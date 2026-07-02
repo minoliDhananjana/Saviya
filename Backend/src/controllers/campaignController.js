@@ -7,7 +7,7 @@ export const getCampaigns = async (req, res) => {
     const filter = { status: { $in: ["active", "urgent"] } };
     if (type && type !== "all") filter.type = type;
     const campaigns = await Campaign.find(filter)
-      .populate("organisation", "orgName isVerified")
+      .populate("organisation", "orgName isVerified bankDetails")
       .sort({ createdAt: -1 });
     res.json({ success: true, campaigns });
   } catch (err) {
@@ -41,7 +41,7 @@ export const getPendingCampaigns = async (req, res) => {
 export const getCampaign = async (req, res) => {
   try {
     const campaign = await Campaign.findById(req.params.id)
-      .populate("organisation", "orgName isVerified registrationNo");
+      .populate("organisation", "orgName isVerified registrationNo bankDetails");
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
     res.json({ success: true, campaign });
   } catch (err) {

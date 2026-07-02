@@ -55,6 +55,20 @@ const userSchema = new mongoose.Schema(
       enum: ["pending", "approved", "rejected"],
       default: "pending",
     },
+    bankDetails: {
+      bankName: { type: String, trim: true },
+      accountName: { type: String, trim: true },
+      accountNumber: { type: String, trim: true },
+      branch: { type: String, trim: true },
+    },
+    // GeoJSON location of the org's relief centre, set via the browser's
+    // geolocation API — used to find the nearest orgs for in-kind donations.
+    // No defaults here: a 2dsphere index requires this to be either fully
+    // absent or a complete { type, coordinates } pair, never partial.
+    location: {
+      type: { type: String, enum: ["Point"] },
+      coordinates: { type: [Number] },
+    },
 
     // --- Volunteer fields ---
     skills: [{ type: String }],
@@ -63,12 +77,18 @@ const userSchema = new mongoose.Schema(
     // --- Admin fields ---
     accessCode: { type: String, select: false },
 
+    // --- Password reset ---
+    resetPasswordToken:  { type: String, select: false },
+    resetPasswordExpire: { type: Date, select: false },
+
     // --- Common ---
     avatar: { type: String },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
+
+userSchema.index({ location: "2dsphere" });
 
 // Hash password before save
 userSchema.pre("save", async function () {

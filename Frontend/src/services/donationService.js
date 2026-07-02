@@ -14,3 +14,6 @@ export const fetchIncomingDonations = () =>
 
 export const fetchAllDonations = () =>
   api.get("/donations/admin/all").then((r) => r.data.donations);
+
+export const confirmDonation = (id) =>
+  api.patch(`/donations/${id}/confirm`).then((r) => r.data.donation);

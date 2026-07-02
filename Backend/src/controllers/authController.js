@@ -1,5 +1,7 @@
+import crypto from "node:crypto";
 import User from "../model/User.js";
 import generateToken from "../utils/generateToken.js";
+import { sendEmail } from "../services/emailService.js";
 
 const formatUser = (user) => ({
   _id: user._id,
@@ -11,6 +13,8 @@ const formatUser = (user) => ({
   orgName: user.orgName,
   registrationNo: user.registrationNo,
   district: user.district,
+  bankDetails: user.bankDetails,
+  location: user.location,
 });
 
 // @desc    Register user
@@ -33,7 +37,8 @@ export const register = async (req, res) => {
     };
 
     if (role === "donor") {
-      userData = { ...userData };
+      // Donors are auto-approved — no admin review needed
+      userData = { ...userData, verificationStatus: "approved", isVerified: true };
     }
 
     if (role === "organisation") {
@@ -55,6 +60,8 @@ export const register = async (req, res) => {
         district: req.body.district,
         skills: req.body.skills || [],
         availability: req.body.availability || [],
+        verificationStatus: "pending",
+        isVerified: false,
       };
     }
 
@@ -74,6 +81,15 @@ export const register = async (req, res) => {
 
     const user = await User.create(userData);
     const token = generateToken(res, user._id);
+
+    // Send confirmation email based on role (async — don't wait)
+    if (role === "donor") {
+      sendEmail(user.email, "donorRegistrationConfirm", user);
+    } else if (role === "organisation") {
+      sendEmail(user.email, "orgRegistrationConfirm", user);
+    } else if (role === "volunteer") {
+      sendEmail(user.email, "volunteerRegistrationConfirm", user);
+    }
 
     res.status(201).json({
       success: true,
@@ -110,6 +126,21 @@ export const login = async (req, res) => {
       return res.status(403).json({ success: false, message: "Account is deactivated" });
     }
 
+    // Block volunteers and orgs (not donors) that haven't been approved yet
+    if ((user.role === "volunteer" || user.role === "organisation") && user.verificationStatus === "pending") {
+      return res.status(403).json({
+        success: false,
+        pendingApproval: true,
+        message: "Your registration is pending admin review. You'll receive an email once approved.",
+      });
+    }
+    if ((user.role === "volunteer" || user.role === "organisation") && user.verificationStatus === "rejected") {
+      return res.status(403).json({
+        success: false,
+        message: "Your registration was not approved. Please contact support@saviya.lk.",
+      });
+    }
+
     const token = generateToken(res, user._id);
 
     res.json({
@@ -140,6 +171,67 @@ export const getMe = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     res.json({ success: true, user });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Request a password reset link
+// @route   POST /api/auth/forgot-password
+// @access  Public
+export const forgotPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const user = email ? await User.findOne({ email }) : null;
+
+    // Always respond the same way whether or not the email exists, so this
+    // endpoint can't be used to find out which emails are registered.
+    const genericResponse = { success: true, message: "If that email is registered, a reset link has been sent." };
+
+    if (!user) return res.json(genericResponse);
+
+    const rawToken = crypto.randomBytes(32).toString("hex");
+    user.resetPasswordToken = crypto.createHash("sha256").update(rawToken).digest("hex");
+    user.resetPasswordExpire = Date.now() + 60 * 60 * 1000; // 1 hour
+    await user.save();
+
+    const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${rawToken}`;
+    // No email provider is configured yet (Nodemailer is installed but not
+    // wired up) — log the link server-side for now instead of emailing it.
+    console.log(`[password reset] ${user.email} -> ${resetUrl}`);
+
+    res.json(genericResponse);
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Reset password using a token from the forgot-password step
+// @route   POST /api/auth/reset-password
+// @access  Public
+export const resetPassword = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+    if (!token || !password) {
+      return res.status(400).json({ success: false, message: "Token and new password are required" });
+    }
+
+    const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpire: { $gt: Date.now() },
+    }).select("+resetPasswordToken +resetPasswordExpire");
+
+    if (!user) {
+      return res.status(400).json({ success: false, message: "Reset link is invalid or has expired" });
+    }
+
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpire = undefined;
+    await user.save();
+
+    res.json({ success: true, message: "Password has been reset — you can now log in" });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -1,42 +1,68 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Input from "../../components/ui/Input.jsx";
-import logo from "../../assets/logo/saviya logo1.png";
 
 const ROLES = [
-  { id: "donor",        label: "Donor",        icon: "favorite",      desc: "Donate & track" },
-  { id: "organisation", label: "Organisation",  icon: "corporate_fare",desc: "Post campaigns" },
-  { id: "volunteer",    label: "Volunteer",     icon: "diversity_3",   desc: "On-the-ground" },
-  { id: "admin",        label: "Admin",         icon: "shield_person", desc: "Platform staff" },
+  { id: "donor",        label: "Donor",        icon: "favorite",        desc: "Donate & track impact" },
+  { id: "organisation", label: "Organisation",  icon: "corporate_fare",  desc: "Post campaigns & coordinate" },
+  { id: "volunteer",    label: "Volunteer",     icon: "diversity_3",     desc: "Go to the ground" },
 ];
+
+const ROLE_PANEL = {
+  donor: {
+    heading: "Give with confidence. Track every rupee.",
+    body: "Browse active disaster campaigns, donate via PayPal, Stripe, or bank transfer, and follow your funds all the way to the families they helped — with field photos and usage logs.",
+    kpis: [
+      { val: "Rs 142M+", label: "total raised" },
+      { val: "100%",     label: "fund traceable" },
+      { val: "1,200+",   label: "active donors" },
+    ],
+  },
+  organisation: {
+    heading: "Post campaigns. Coordinate aid.",
+    body: "Register your NGO, get verified in under 48 hours, post disaster campaigns, receive donations, log how every rupee was spent, and assign volunteers to field tasks.",
+    kpis: [
+      { val: "86",  label: "verified orgs" },
+      { val: "38",  label: "active campaigns" },
+      { val: "48h", label: "avg. verification" },
+    ],
+  },
+  volunteer: {
+    heading: "Show up. Make a difference.",
+    body: "Register your skills and availability. Organisations find you, assign field tasks, and you check in on-site and log your hours — all tracked through the app.",
+    kpis: [
+      { val: "156",    label: "volunteers" },
+      { val: "2,400+", label: "hours logged" },
+      { val: "34",     label: "tasks this month" },
+    ],
+  },
+};
 
 const SKILLS = ["Medical", "Rescue", "Logistics", "Translation", "Coordination", "IT", "Construction", "Teaching", "Cooking", "Driving"];
 const AVAILABILITY = ["Weekdays", "Weekends", "Evenings", "Full-time", "Emergency only"];
 const DISTRICTS = [
-  "Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya",
-  "Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar",
-  "Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee",
-  "Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla",
-  "Monaragala","Ratnapura","Kegalle",
+  "Colombo", "Gampaha", "Kalutara", "Kandy", "Matale", "Nuwara Eliya",
+  "Galle", "Matara", "Hambantota", "Jaffna", "Kilinochchi", "Mannar",
+  "Vavuniya", "Mullaitivu", "Batticaloa", "Ampara", "Trincomalee",
+  "Kurunegala", "Puttalam", "Anuradhapura", "Polonnaruwa", "Badulla",
+  "Monaragala", "Ratnapura", "Kegalle",
 ];
 
 const DASHBOARD = {
-  donor:        "/app/donor/dashboard",
+  donor: "/app/donor/dashboard",
   organisation: "/app/org/dashboard",
-  volunteer:    "/app/vol/dashboard",
-  admin:        "/app/admin/dashboard",
+  volunteer: "/app/vol/dashboard",
 };
 
 const SUBMIT_LABEL = {
-  login:        { donor: "Log in", organisation: "Log in", volunteer: "Log in", admin: "Log in" },
-  register:     {
-    donor:        "Create donor account",
+  login: { donor: "Log in", organisation: "Log in", volunteer: "Log in" },
+  register: {
+    donor: "Create donor account",
     organisation: "Submit for verification",
-    volunteer:    "Join as volunteer",
-    admin:        "Request admin access",
+    volunteer: "Join as volunteer",
   },
 };
 
@@ -58,14 +84,17 @@ function Chip({ label, selected, onClick }) {
 }
 
 export default function LoginPage() {
-  const navigate   = useNavigate();
+  const navigate = useNavigate();
   const { login, register: registerUser } = useAuth();
 
-  const [mode, setMode]           = useState("login");
-  const [role, setRole]           = useState("donor");
-  const [skills, setSkills]       = useState([]);
-  const [avail, setAvail]         = useState([]);
+  const [mode, setMode] = useState("login");
+  const [role, setRole] = useState("donor");
+  const [skills, setSkills] = useState([]);
+  const [avail, setAvail] = useState([]);
   const [submitting, setSubmitting] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [docFileName, setDocFileName] = useState("");
+  const docInputRef = useRef(null);
 
   const { register, handleSubmit, watch, reset, formState: { errors } } = useForm();
 
@@ -79,29 +108,43 @@ export default function LoginPage() {
       let user;
       if (mode === "login") {
         user = await login({ email: data.email, password: data.password });
+        toast.success("Welcome back!");
+        navigate(DASHBOARD[user.role]);
       } else {
-        // Only donor/volunteer forms render a confirm field — check by role,
-        // not by whether data.confirm is set, since react-hook-form keeps a
-        // stale value around after switching away from a role that had one.
-        const hasConfirmField = role === "donor" || role === "volunteer";
-        if (hasConfirmField && data.password !== data.confirm) {
+        if (data.confirm !== undefined && data.password !== data.confirm) {
           toast.error("Passwords do not match");
           setSubmitting(false);
           return;
         }
-        // Derive name for roles that don't have a dedicated name field
+        // Organisations must upload verification document
+        if (role === "organisation" && !docFileName) {
+          toast.error("Verification document is required");
+          setSubmitting(false);
+          return;
+        }
         const derivedName =
-          role === "organisation" ? (data.contactPerson || data.orgName) :
-          role === "admin"        ? (data.name || data.email) :
-          data.name;
+          role === "organisation" ? (data.contactPerson || data.orgName) : data.name;
         const payload = { ...data, role, name: derivedName, skills, availability: avail };
         delete payload.confirm;
         user = await registerUser(payload);
+
+        if (role === "donor") {
+          // Donors are auto-approved — go straight to dashboard
+          toast.success("Welcome! Your account is ready.");
+          navigate(DASHBOARD[user.role]);
+        } else {
+          // Volunteers and orgs need admin approval — show pending screen
+          toast.success("Registration submitted! We'll review it shortly.");
+          navigate("/registration-pending");
+        }
       }
-      toast.success(mode === "login" ? "Welcome back!" : "Account created!");
-      navigate(DASHBOARD[user.role]);
     } catch (err) {
-      toast.error(err.response?.data?.message || "Something went wrong");
+      const msg = err.response?.data?.message || "Something went wrong";
+      if (err.response?.data?.pendingApproval) {
+        toast(msg, { icon: "⏳", duration: 5000 });
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -126,12 +169,12 @@ export default function LoginPage() {
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 relative z-10 w-fit">
-          <img
-            src={logo}
-            alt="Saviya"
-            className="w-10 h-10 rounded-[11px]"
-            style={{ objectFit: "cover", boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)" }}
-          />
+          <div
+            className="w-10 h-10 rounded-[11px] grid place-items-center"
+            style={{ background: "#618764", boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)" }}
+          >
+            <span className="ms text-white text-[20px]">volunteer_activism</span>
+          </div>
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600 }}>Saviya</div>
             <div style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#aebfae", fontWeight: 600 }}>
@@ -140,23 +183,28 @@ export default function LoginPage() {
           </div>
         </Link>
 
-        {/* Bottom content */}
+        {/* Bottom content — changes per selected role */}
         <div className="mt-auto relative z-10">
-          <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 34, fontWeight: 600, lineHeight: 1.15, margin: "0 0 16px", textWrap: "balance" }}>
-            One platform. Four ways to help Sri Lanka recover.
+          <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".14em", textTransform: "uppercase", color: "#7a9e7e", marginBottom: 10 }}>
+            {role === "donor" ? "For donors" : role === "organisation" ? "For organisations" : "For volunteers"}
+          </div>
+          <h2
+            key={role + "-heading"}
+            style={{ fontFamily: "'Newsreader',serif", fontSize: 32, fontWeight: 600, lineHeight: 1.18, margin: "0 0 14px", textWrap: "balance" }}
+          >
+            {ROLE_PANEL[role].heading}
           </h2>
-          <p style={{ fontSize: 15.5, lineHeight: 1.6, color: "#d7e3d6", margin: "0 0 28px", maxWidth: 420 }}>
-            Donors give and track. Organisations coordinate relief. Volunteers go to the ground. Admins keep it all honest.
+          <p
+            key={role + "-body"}
+            style={{ fontSize: 14.5, lineHeight: 1.65, color: "#c8d9c8", margin: "0 0 28px", maxWidth: 400 }}
+          >
+            {ROLE_PANEL[role].body}
           </p>
           <div className="flex gap-6">
-            {[
-              { val: "Rs 142M", label: "raised" },
-              { val: "100%",    label: "traceable" },
-              { val: "86",      label: "verified orgs" },
-            ].map((s) => (
+            {ROLE_PANEL[role].kpis.map((s) => (
               <div key={s.label}>
                 <div style={{ fontFamily: "'Newsreader',serif", fontSize: 24, fontWeight: 600 }}>{s.val}</div>
-                <div style={{ fontSize: 12.5, color: "#aebfae" }}>{s.label}</div>
+                <div style={{ fontSize: 12, color: "#9ab89d" }}>{s.label}</div>
               </div>
             ))}
           </div>
@@ -175,7 +223,7 @@ export default function LoginPage() {
             className="flex gap-1 p-1 mb-6 rounded-[13px]"
             style={{ background: "#eceeea" }}
           >
-            {["login","register"].map((m) => (
+            {["login", "register"].map((m) => (
               <button
                 key={m}
                 type="button"
@@ -183,10 +231,10 @@ export default function LoginPage() {
                 className="flex-1 rounded-[10px] py-2.5 text-sm font-semibold transition-all duration-150"
                 style={{
                   background: mode === m ? "#fff" : "transparent",
-                  color:      mode === m ? "#27302a" : "#6b756d",
-                  boxShadow:  mode === m ? "0 1px 4px rgba(31,38,34,.12)" : "none",
-                  border:     "none",
-                  cursor:     "pointer",
+                  color: mode === m ? "#27302a" : "#6b756d",
+                  boxShadow: mode === m ? "0 1px 4px rgba(31,38,34,.12)" : "none",
+                  border: "none",
+                  cursor: "pointer",
                 }}
               >
                 {m === "login" ? "Log in" : "Register"}
@@ -201,14 +249,14 @@ export default function LoginPage() {
           <p style={{ fontSize: 14, color: "#6b756d", margin: "0 0 22px", lineHeight: 1.5 }}>
             {mode === "login"
               ? "Log in to your Saviya account to continue."
-              : "Join the Saviya relief network today."}
+              : "Choose your role and join the Saviya relief network."}
           </p>
 
           {/* Role chooser */}
           <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 9, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em" }}>
-            I am a
+            SELECT YOUR ROLE
           </div>
-          <div className="grid grid-cols-4 gap-2 mb-6">
+          <div className="grid grid-cols-3 gap-2.5 mb-6">
             {ROLES.map((r) => {
               const active = role === r.id;
               return (
@@ -216,15 +264,24 @@ export default function LoginPage() {
                   key={r.id}
                   type="button"
                   onClick={() => setRole(r.id)}
-                  className="flex flex-col items-center gap-1.5 py-3 px-1.5 rounded-[12px] text-center transition-all duration-150 cursor-pointer"
+                  className="flex flex-col items-center gap-2 py-3.5 px-2 rounded-[13px] text-center transition-all duration-150 cursor-pointer"
                   style={{
-                    border:     active ? "1.5px solid #618764" : "1.5px solid #e0e5df",
+                    border: active ? "1.5px solid #618764" : "1.5px solid #e0e5df",
                     background: active ? "#618764" : "#fff",
-                    color:      active ? "#fff" : "#5b665d",
+                    color: active ? "#fff" : "#5b665d",
+                    boxShadow: active ? "0 4px 14px -4px rgba(97,135,100,.4)" : "none",
                   }}
                 >
-                  <span className="ms text-[23px]">{r.icon}</span>
-                  <span style={{ fontWeight: 600, fontSize: 12.5, lineHeight: 1.1 }}>{r.label}</span>
+                  <span
+                    className="ms text-[22px]"
+                    style={{ color: active ? "#fff" : "#618764" }}
+                  >
+                    {r.icon}
+                  </span>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 13, lineHeight: 1.15 }}>{r.label}</div>
+                    <div style={{ fontSize: 11, marginTop: 2, opacity: active ? 0.85 : 0.7, lineHeight: 1.3 }}>{r.desc}</div>
+                  </div>
                 </button>
               );
             })}
@@ -255,18 +312,22 @@ export default function LoginPage() {
                     {...register("password", { required: "Password is required" })}
                   />
                   <div className="flex items-center justify-between text-sm">
-                    <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#5b665d" }}>
+                    <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#5b665d" }} onClick={() => setRememberMe((v) => !v)}>
                       <span
                         className="w-[17px] h-[17px] rounded-[5px] grid place-items-center flex-shrink-0"
-                        style={{ border: "1.5px solid #618764", background: "#618764" }}
+                        style={{
+                          border: rememberMe ? "1.5px solid #618764" : "1.5px solid #cdd5cd",
+                          background: rememberMe ? "#618764" : "#fff",
+                          transition: "all .15s",
+                        }}
                       >
-                        <span className="ms text-white text-[13px]">check</span>
+                        {rememberMe && <span className="ms text-white text-[13px]">check</span>}
                       </span>
                       Remember me
                     </label>
-                    <button type="button" style={{ color: "#618764", fontWeight: 600, background: "none", border: "none", cursor: "pointer", fontSize: 13 }}>
+                    <Link to="/forgot-password" style={{ color: "#618764", fontWeight: 600, fontSize: 13, textDecoration: "none" }}>
                       Forgot password?
-                    </button>
+                    </Link>
                   </div>
                 </>
               )}
@@ -298,6 +359,7 @@ export default function LoginPage() {
                       label="Password"
                       type="password"
                       placeholder="••••••••"
+                      icon="lock"
                       error={errors.password?.message}
                       {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
                     />
@@ -305,6 +367,7 @@ export default function LoginPage() {
                       label="Confirm"
                       type="password"
                       placeholder="••••••••"
+                      icon="lock"
                       error={errors.confirm?.message}
                       {...register("confirm", { required: "Please confirm" })}
                     />
@@ -327,10 +390,10 @@ export default function LoginPage() {
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <Input
-                      label="Registration no."
-                      placeholder="NGO/2025/0000"
+                      label="Registration no. (optional)"
+                      placeholder="NGO/2025/0000 (optional)"
                       error={errors.registrationNo?.message}
-                      {...register("registrationNo", { required: "Required" })}
+                      {...register("registrationNo")}
                     />
                     <Input
                       label="Contact person"
@@ -356,13 +419,28 @@ export default function LoginPage() {
                     {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
                   />
                   <div>
-                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#5b665d" }}>Verification documents</label>
+                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#5b665d" }}>Verification document</label>
+                    <input
+                      ref={docInputRef}
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      style={{ display: "none" }}
+                      onChange={(e) => setDocFileName(e.target.files[0]?.name || "")}
+                    />
                     <div
                       className="border-dashed rounded-[11px] p-5 text-center cursor-pointer"
-                      style={{ border: "1.5px dashed #cdd5cd", color: "#9aa39b" }}
+                      style={{ border: docFileName ? "1.5px dashed #618764" : "1.5px dashed #cdd5cd", color: docFileName ? "#2f4a33" : "#9aa39b", background: docFileName ? "#f0f6f0" : "#fff" }}
+                      onClick={() => docInputRef.current?.click()}
                     >
-                      <span className="ms text-[24px] block mb-1">upload_file</span>
-                      <div className="text-[12.5px]">Upload registration certificate &amp; NGO licence</div>
+                      <span className="ms text-[24px] block mb-1" style={{ color: docFileName ? "#618764" : "#9aa39b" }}>
+                        {docFileName ? "check_circle" : "upload_file"}
+                      </span>
+                      <div className="text-[12.5px]">
+                        {docFileName ? docFileName : "Upload registration certificate or NGO licence (PDF, JPG, PNG)"}
+                      </div>
+                    </div>
+                    <div className="text-[11.5px] mt-1.5" style={{ color: "#9aa39b" }}>
+                      Accepted: Grama Niladhari letter · Divisional Secretariat certificate · NGO Secretariat certificate
                     </div>
                   </div>
                 </>
@@ -403,6 +481,7 @@ export default function LoginPage() {
                       label="Password"
                       type="password"
                       placeholder="••••••••"
+                      icon="lock"
                       error={errors.password?.message}
                       {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
                     />
@@ -410,6 +489,7 @@ export default function LoginPage() {
                       label="Confirm"
                       type="password"
                       placeholder="••••••••"
+                      icon="lock"
                       error={errors.confirm?.message}
                       {...register("confirm", { required: "Please confirm" })}
                     />
@@ -435,45 +515,6 @@ export default function LoginPage() {
                 </>
               )}
 
-              {/* REGISTER: ADMIN */}
-              {mode === "register" && role === "admin" && (
-                <>
-                  <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#f7e7df", color: "#8a402a", lineHeight: 1.5 }}>
-                    <span className="ms text-[18px] flex-shrink-0" style={{ color: "#a8482a" }}>lock</span>
-                    <span>Admin accounts aren't self-registered. Access is provisioned by Saviya HQ for platform staff only.</span>
-                  </div>
-                  <Input
-                    label="Full name"
-                    placeholder="e.g. Kavindi Perera"
-                    icon="person"
-                    error={errors.name?.message}
-                    {...register("name", { required: "Full name is required" })}
-                  />
-                  <Input
-                    label="Work email"
-                    type="email"
-                    placeholder="you@saviya.lk"
-                    icon="mail"
-                    error={errors.email?.message}
-                    {...register("email", { required: "Work email is required" })}
-                  />
-                  <Input
-                    label="Access code"
-                    placeholder="Provided by HQ"
-                    icon="key"
-                    error={errors.accessCode?.message}
-                    {...register("accessCode", { required: "Access code is required" })}
-                  />
-                  <Input
-                    label="Password"
-                    type="password"
-                    placeholder="••••••••"
-                    icon="lock"
-                    error={errors.password?.message}
-                    {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
-                  />
-                </>
-              )}
 
             </div>
 
@@ -491,8 +532,15 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="text-center mt-5" style={{ fontSize: 13.5, color: "#8a948b" }}>
-            <Link to="/" style={{ color: "#618764", fontWeight: 600, textDecoration: "none" }}>← Back to site</Link>
+          <div className="text-center mt-5 flex flex-col gap-2">
+            <Link to="/" style={{ fontSize: 13.5, color: "#8a948b", textDecoration: "none" }}>← Back to site</Link>
+            <Link
+              to="/admin/login"
+              style={{ fontSize: 12.5, color: "#9aa39b", textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}
+            >
+              <span className="ms" style={{ fontSize: 14 }}>shield_person</span>
+              Platform admin? Login here
+            </Link>
           </div>
 
         </div>
