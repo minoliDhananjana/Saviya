@@ -1,4 +1,5 @@
 import Shortage from "../model/Shortage.js";
+import serverError from "../utils/serverError.js";
 
 // GET /api/shortages/org/mine  — org only
 export const getOrgShortages = async (req, res) => {
@@ -6,7 +7,7 @@ export const getOrgShortages = async (req, res) => {
     const shortages = await Shortage.find({ organisation: req.user._id }).sort({ createdAt: -1 });
     res.json({ success: true, shortages });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -18,7 +19,7 @@ export const getAllShortages = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, shortages });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -34,22 +35,27 @@ export const createShortage = async (req, res) => {
     });
     res.status(201).json({ success: true, shortage });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
 // PATCH /api/shortages/:id  — org only
 export const updateShortage = async (req, res) => {
   try {
+    const { item, type, zone, haveQuantity, needQuantity } = req.body;
+    const update = { item, type, zone };
+    if (haveQuantity !== undefined) update.haveQuantity = Number(haveQuantity);
+    if (needQuantity !== undefined) update.needQuantity = Number(needQuantity);
+
     const shortage = await Shortage.findOneAndUpdate(
       { _id: req.params.id, organisation: req.user._id },
-      req.body,
-      { new: true }
+      update,
+      { new: true, runValidators: true }
     );
     if (!shortage) return res.status(404).json({ success: false, message: "Not found" });
     res.json({ success: true, shortage });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -60,6 +66,6 @@ export const deleteShortage = async (req, res) => {
     if (!shortage) return res.status(404).json({ success: false, message: "Not found" });
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };

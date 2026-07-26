@@ -65,7 +65,7 @@ export default function PortalLayout({ children, title, subtitle, actions }) {
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
 
-      {/* ── Sidebar ── */}
+      {/*  Sidebar  */}
       <aside style={{ width: 248, flexShrink: 0, background: "#fbfcfa", borderRight: "1px solid #e6e9e4", display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "100vh" }}>
         {/* Logo */}
         <Link to="/" style={{ padding: "20px 20px 16px", display: "flex", alignItems: "center", gap: 11, cursor: "pointer", textDecoration: "none" }}>
@@ -127,7 +127,7 @@ export default function PortalLayout({ children, title, subtitle, actions }) {
         </div>
       </aside>
 
-      {/* ── Main area ── */}
+      {/*  Main area  */}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
 
         {/* Topbar */}
@@ -143,7 +143,7 @@ export default function PortalLayout({ children, title, subtitle, actions }) {
                 style={{ border: "none", outline: "none", background: "none", font: "400 13.5px 'Hanken Grotesk'", width: "100%", color: "#27302a" }}
               />
             </div>
-            <button style={{ position: "relative", border: "1px solid #d7ded7", background: "#fff", borderRadius: 9, width: 38, height: 38, cursor: "pointer", display: "grid", placeItems: "center" }}>
+            <button aria-label="Notifications" style={{ position: "relative", border: "1px solid #d7ded7", background: "#fff", borderRadius: 9, width: 38, height: 38, cursor: "pointer", display: "grid", placeItems: "center" }}>
               <span className="ms" style={{ fontSize: 20, color: "#46514a" }}>notifications</span>
               <span style={{ position: "absolute", top: 7, right: 8, width: 7, height: 7, borderRadius: "50%", background: "#a8482a" }} />
             </button>

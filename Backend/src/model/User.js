@@ -74,9 +74,6 @@ const userSchema = new mongoose.Schema(
     skills: [{ type: String }],
     availability: [{ type: String }],
 
-    // --- Admin fields ---
-    accessCode: { type: String, select: false },
-
     // --- Password reset ---
     resetPasswordToken:  { type: String, select: false },
     resetPasswordExpire: { type: Date, select: false },

@@ -55,7 +55,8 @@ export function AuthProvider({ children }) {
   const register = async (formData) => {
     setError(null);
     const { data } = await registerUser(formData);
-    saveAuth(data.token, data.user);
+    // Orgs/volunteers pending admin approval get no token — don't fake a session.
+    if (data.token) saveAuth(data.token, data.user);
     return data.user;
   };
 

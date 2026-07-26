@@ -1,4 +1,5 @@
 import Task from "../model/Task.js";
+import serverError from "../utils/serverError.js";
 
 // GET /api/tasks/vol/mine  — volunteer only
 export const getMyTasks = async (req, res) => {
@@ -9,7 +10,7 @@ export const getMyTasks = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, tasks });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -22,7 +23,7 @@ export const getOrgTasks = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, tasks });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -38,7 +39,7 @@ export const createTask = async (req, res) => {
     });
     res.status(201).json({ success: true, task });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -53,7 +54,7 @@ export const checkIn = async (req, res) => {
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
     res.json({ success: true, task });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -69,7 +70,7 @@ export const completeTask = async (req, res) => {
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
     res.json({ success: true, task });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -85,6 +86,6 @@ export const updateTaskStatus = async (req, res) => {
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
     res.json({ success: true, task });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };

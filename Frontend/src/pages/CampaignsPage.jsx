@@ -3,11 +3,10 @@ import { useNavigate } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout.jsx";
 import useFetch from "../hooks/useFetch.js";
 import { fetchCampaigns } from "../services/campaignService.js";
+import { campaignImage } from "../utils/campaignImage.js";
 
 const CHIPS = ["All", "Flood", "Landslide", "Cyclone", "Drought", "Storm"];
 const TYPE_ICONS = { Flood: "flood", Landslide: "landslide", Cyclone: "cyclone", Drought: "water_drop", Storm: "storm" };
-const TYPE_SEEDS = { Flood: "flood-relief", Landslide: "landslide-relief", Cyclone: "cyclone-relief", Drought: "drought-relief", Storm: "storm-relief" };
-export const campaignImage = (c) => c.coverImage || `https://picsum.photos/seed/${TYPE_SEEDS[c.type] || "relief"}-${c._id}/600/400`;
 
 const fmt = (n) => n >= 1000000 ? `Rs ${(n / 1000000).toFixed(1)}M` : `Rs ${(n / 1000).toFixed(0)}K`;
 const urgStyle = (status) =>

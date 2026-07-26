@@ -17,3 +17,15 @@ export const fetchAllDonations = () =>
 
 export const confirmDonation = (id) =>
   api.patch(`/donations/${id}/confirm`).then((r) => r.data.donation);
+
+export const createPaypalOrder = (data) =>
+  api.post("/donations/paypal/create-order", data).then((r) => r.data.orderId);
+
+export const capturePaypalOrder = (orderId) =>
+  api.post("/donations/paypal/capture-order", { orderId }).then((r) => r.data.donation);
+
+export const createStripeIntent = (data) =>
+  api.post("/donations/stripe/create-intent", data).then((r) => r.data.clientSecret);
+
+export const confirmStripeIntent = (paymentIntentId) =>
+  api.post("/donations/stripe/confirm-intent", { paymentIntentId }).then((r) => r.data.donation);

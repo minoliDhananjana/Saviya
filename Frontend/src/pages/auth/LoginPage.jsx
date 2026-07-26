@@ -535,7 +535,7 @@ export default function LoginPage() {
           <div className="text-center mt-5 flex flex-col gap-2">
             <Link to="/" style={{ fontSize: 13.5, color: "#8a948b", textDecoration: "none" }}>← Back to site</Link>
             <Link
-              to="/admin/login"
+              to="/Admin"
               style={{ fontSize: 12.5, color: "#9aa39b", textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}
             >
               <span className="ms" style={{ fontSize: 14 }}>shield_person</span>

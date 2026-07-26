@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "../../assets/logo/saviya logo1.png";
 
 const NAV_LINKS = [
@@ -36,6 +36,7 @@ export function Logo({ light = false }) {
 
 export default function PublicLayout({ children }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <div style={{ minHeight: "100vh", background: "#f6f7f4" }}>
@@ -44,12 +45,15 @@ export default function PublicLayout({ children }) {
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "14px 28px", display: "flex", alignItems: "center", gap: 18 }}>
           <Logo />
           <nav style={{ display: "flex", alignItems: "center", gap: 36, fontSize: 14, color: "#46514a", fontWeight: 500, marginLeft: "auto" }}>
-            {NAV_LINKS.map((l) => (
-              <Link key={l.label} to={l.to} style={{ cursor: "pointer", color: "#46514a", textDecoration: "none" }}
-                onMouseEnter={(e) => e.target.style.color = "#618764"}
-                onMouseLeave={(e) => e.target.style.color = "#46514a"}
-              >{l.label}</Link>
-            ))}
+            {NAV_LINKS.map((l) => {
+              const active = location.pathname === l.to;
+              return (
+                <Link key={l.label} to={l.to} style={{ cursor: "pointer", color: active ? "#618764" : "#46514a", fontWeight: active ? 700 : 500, textDecoration: "none" }}
+                  onMouseEnter={(e) => { if (!active) e.target.style.color = "#618764"; }}
+                  onMouseLeave={(e) => { if (!active) e.target.style.color = "#46514a"; }}
+                >{l.label}</Link>
+              );
+            })}
           </nav>
           <div style={{ display: "flex", gap: 10, marginLeft: 24 }}>
             <button onClick={() => navigate("/login")} style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 10, padding: "9px 16px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}>

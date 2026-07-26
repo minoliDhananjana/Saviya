@@ -7,10 +7,13 @@ import Input from "../../components/ui/Input.jsx";
 
 const CAUSES = ["Floods", "Landslides", "Cyclones", "Drought", "Medical", "Shelter"];
 
-function Toggle({ checked, onChange }) {
+function Toggle({ checked, onChange, label }) {
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       onClick={() => onChange(!checked)}
       style={{ width: 44, height: 24, borderRadius: 999, border: "none", cursor: "pointer", background: checked ? "#618764" : "#d7ded7", position: "relative", transition: "background .15s", flexShrink: 0 }}
     >
@@ -100,7 +103,7 @@ export default function DonorProfile() {
                 <div style={{ fontWeight: 600, fontSize: 14 }}>Donate anonymously</div>
                 <div style={{ fontSize: 12.5, color: "#7c857d" }}>Your name won't appear on public donor lists</div>
               </div>
-              <Toggle checked={anon} onChange={setAnon} />
+              <Toggle checked={anon} onChange={setAnon} label="Donate anonymously" />
             </div>
           </div>
 
@@ -118,7 +121,7 @@ export default function DonorProfile() {
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{n.label}</div>
                   <div style={{ fontSize: 12.5, color: "#7c857d" }}>{n.sub}</div>
                 </div>
-                <Toggle checked={notif[n.key]} onChange={(v) => setNotif((p) => ({ ...p, [n.key]: v }))} />
+                <Toggle checked={notif[n.key]} onChange={(v) => setNotif((p) => ({ ...p, [n.key]: v }))} label={n.label} />
               </div>
             ))}
           </div>

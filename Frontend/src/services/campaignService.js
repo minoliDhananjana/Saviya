@@ -18,5 +18,8 @@ export const createCampaign = (data) =>
 export const updateCampaignStatus = (id, status) =>
   api.patch(`/campaigns/${id}/status`, { status }).then((r) => r.data.campaign);
 
+export const closeCampaign = (id) =>
+  api.patch(`/campaigns/${id}/close`).then((r) => r.data.campaign);
+
 export const logFundUsage = (id, data) =>
   api.post(`/campaigns/${id}/fund-usage`, data).then((r) => r.data.fundUsage);

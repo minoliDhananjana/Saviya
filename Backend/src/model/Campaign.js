@@ -35,4 +35,7 @@ const campaignSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+campaignSchema.index({ status: 1 });
+campaignSchema.index({ organisation: 1 });
+
 export default mongoose.model("Campaign", campaignSchema);

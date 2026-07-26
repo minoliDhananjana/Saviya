@@ -30,6 +30,28 @@ export const protect = async (req, res, next) => {
   }
 };
 
+// Like protect, but doesn't reject when there's no/invalid token — just
+// leaves req.user unset. Used on otherwise-public routes that reveal a
+// little more (e.g. an org's bank details) once a donor is logged in.
+export const protectOptional = async (req, res, next) => {
+  let token;
+  if (req.headers.authorization?.startsWith("Bearer")) {
+    token = req.headers.authorization.split(" ")[1];
+  } else if (req.cookies?.jwt) {
+    token = req.cookies.jwt;
+  }
+
+  if (!token) return next();
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.id).select("-password");
+  } catch {
+    // ignore invalid/expired token — proceed as anonymous
+  }
+  next();
+};
+
 // Restrict to specific roles
 export const authorize = (...roles) => {
   return (req, res, next) => {
@@ -39,6 +61,21 @@ export const authorize = (...roles) => {
         message: `Role '${req.user.role}' is not authorized for this action`,
       });
     }
+
+    // Orgs/volunteers can't act until admin-approved — checked here too (not
+    // just at login) so a token issued before approval, or any other future
+    // path to a token, can't be used to bypass the approval workflow.
+    if (
+      (req.user.role === "organisation" || req.user.role === "volunteer") &&
+      req.user.verificationStatus !== "approved"
+    ) {
+      return res.status(403).json({
+        success: false,
+        pendingApproval: true,
+        message: "Your registration is pending admin review.",
+      });
+    }
+
     next();
   };
 };

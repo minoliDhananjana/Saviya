@@ -2,7 +2,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout.jsx";
 import useFetch from "../hooks/useFetch.js";
 import { fetchCampaign } from "../services/campaignService.js";
-import { campaignImage } from "./CampaignsPage.jsx";
+import { campaignImage } from "../utils/campaignImage.js";
 
 const TYPE_ICONS = { Flood: "flood", Landslide: "landslide", Cyclone: "cyclone", Drought: "water_drop", Storm: "storm" };
 const fmt = (n) => n >= 1000000 ? `Rs ${(n / 1000000).toFixed(1)}M` : `Rs ${(n / 1000).toFixed(0)}K`;

@@ -2,6 +2,7 @@ import User from "../model/User.js";
 import Campaign from "../model/Campaign.js";
 import Donation from "../model/Donation.js";
 import { sendEmail } from "../services/emailService.js";
+import serverError from "../utils/serverError.js";
 
 // GET /api/admin/dashboard
 export const getDashboardStats = async (req, res) => {
@@ -38,7 +39,7 @@ export const getDashboardStats = async (req, res) => {
       },
     });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -50,7 +51,7 @@ export const getPendingOrgs = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, orgs });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -65,7 +66,7 @@ export const getPendingRegistrations = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, registrations: pending });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -92,7 +93,7 @@ export const approveRegistration = async (req, res) => {
 
     res.json({ success: true, user });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -107,7 +108,7 @@ export const verifyOrg = async (req, res) => {
     if (!org) return res.status(404).json({ success: false, message: "Organisation not found" });
     res.json({ success: true, org });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -119,7 +120,7 @@ export const getAllUsers = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, users });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -132,7 +133,7 @@ export const toggleUserActive = async (req, res) => {
     await user.save();
     res.json({ success: true, isActive: user.isActive });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -162,7 +163,7 @@ export const getReportsSummary = async (req, res) => {
     ]);
     res.json({ success: true, campaignsByDistrict, donationsByType, monthlyDonations });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -184,6 +185,6 @@ export const getMapData = async (req, res) => {
     ]);
     res.json({ success: true, data });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };

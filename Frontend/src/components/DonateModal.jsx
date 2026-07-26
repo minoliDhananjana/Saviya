@@ -1,7 +1,57 @@
 import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import { createDonation } from "../services/donationService.js";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { createDonation, createPaypalOrder, capturePaypalOrder, createStripeIntent, confirmStripeIntent } from "../services/donationService.js";
 import { fetchNearbyOrganisations } from "../services/organisationService.js";
+
+const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID || "";
+const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
+const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
+
+function StripeCheckoutForm({ campaignId, amount, onSuccess }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [processing, setProcessing] = useState(false);
+
+  const handlePay = async () => {
+    if (!stripe || !elements || processing) return;
+    if (!amount) { toast.error("Choose or enter an amount"); return; }
+    setProcessing(true);
+    try {
+      const clientSecret = await createStripeIntent({ campaignId, amount });
+      const { error, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+        payment_method: { card: elements.getElement(CardElement) },
+      });
+      if (error) { toast.error(error.message || "Card payment failed"); return; }
+      if (paymentIntent.status !== "succeeded") { toast.error("Payment was not completed"); return; }
+      const donation = await confirmStripeIntent(paymentIntent.id);
+      onSuccess(donation);
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Something went wrong. Please try again.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+
+  return (
+    <div>
+      <div style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "12px 13px", marginBottom: 14, background: "#fff" }}>
+        <CardElement options={{ style: { base: { fontSize: "14px", color: "#27302a", "::placeholder": { color: "#9aa39b" } } } }} />
+      </div>
+      <button
+        type="button"
+        onClick={handlePay}
+        disabled={processing || !stripe}
+        style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: processing ? "default" : "pointer", opacity: processing ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+      >
+        <span className={`ms ${processing ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{processing ? "progress_activity" : "credit_card"}</span>
+        {processing ? "Processing…" : `Pay Rs ${amount.toLocaleString()} with card`}
+      </button>
+    </div>
+  );
+}
 
 const PRESETS  = [2500, 5000, 10000, 25000];
 const METHODS  = [
@@ -103,6 +153,30 @@ export default function DonateModal({ campaign, onClose }) {
       toast.error(err.response?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  // PayPal charges USD, not LKR — the backend creates the order (converting
+  // the amount) and is the only side that ever marks it Confirmed, only
+  // after independently verifying the capture with PayPal.
+  const handlePaypalCreateOrder = async () => {
+    if (!finalAmount) { toast.error("Choose or enter an amount"); throw new Error("no amount"); }
+    try {
+      return await createPaypalOrder({ campaignId: campaign?._id, amount: finalAmount });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not start PayPal checkout");
+      throw err;
+    }
+  };
+
+  const handlePaypalApprove = async (data) => {
+    try {
+      const donation = await capturePaypalOrder(data.orderID);
+      setReceiptNo(donation.receiptNo);
+      setDonationStatus(donation.status);
+      setStep("success");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "PayPal payment could not be confirmed");
     }
   };
 
@@ -312,15 +386,51 @@ export default function DonateModal({ campaign, onClose }) {
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={submitting}
-                style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: submitting ? "default" : "pointer", opacity: submitting ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(97,135,100,.7)" }}
-              >
-                <span className={`ms ${submitting ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{submitting ? "progress_activity" : "favorite"}</span>
-                {submitting ? "Processing…" : type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
-              </button>
+              {type === "cash" && method === "paypal" ? (
+                PAYPAL_CLIENT_ID ? (
+                  <PayPalScriptProvider options={{ "client-id": PAYPAL_CLIENT_ID, currency: "USD" }}>
+                    <PayPalButtons
+                      style={{ layout: "horizontal", height: 48 }}
+                      disabled={!finalAmount}
+                      createOrder={handlePaypalCreateOrder}
+                      onApprove={handlePaypalApprove}
+                      onError={() => toast.error("PayPal checkout failed. Please try again.")}
+                    />
+                  </PayPalScriptProvider>
+                ) : (
+                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                    PayPal isn't configured yet — choose another payment method.
+                  </div>
+                )
+              ) : type === "cash" && method === "stripe" ? (
+                stripePromise ? (
+                  <Elements stripe={stripePromise}>
+                    <StripeCheckoutForm
+                      campaignId={campaign?._id}
+                      amount={finalAmount}
+                      onSuccess={(donation) => {
+                        setReceiptNo(donation.receiptNo);
+                        setDonationStatus(donation.status);
+                        setStep("success");
+                      }}
+                    />
+                  </Elements>
+                ) : (
+                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                    Card payments aren't configured yet — choose another payment method.
+                  </div>
+                )
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={submitting}
+                  style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: submitting ? "default" : "pointer", opacity: submitting ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(97,135,100,.7)" }}
+                >
+                  <span className={`ms ${submitting ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{submitting ? "progress_activity" : "favorite"}</span>
+                  {submitting ? "Processing…" : type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
+                </button>
+              )}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, fontSize: 11.5, color: "#8a948b" }}>
                 <span className="ms" style={{ fontSize: 15 }}>verified</span>Verified org · Stripe, PayPal &amp; bank deposit accepted
               </div>

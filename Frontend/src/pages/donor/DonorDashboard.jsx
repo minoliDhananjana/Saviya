@@ -6,6 +6,7 @@ import DonateModal from "../../components/DonateModal.jsx";
 import useFetch from "../../hooks/useFetch.js";
 import { fetchMyDonations } from "../../services/donationService.js";
 import { fetchCampaigns } from "../../services/campaignService.js";
+import { campaignImage } from "../../utils/campaignImage.js";
 
 const statusStyle = (s) =>
   s === "Delivered"
@@ -19,7 +20,7 @@ const TIMELINE_STAGES = [
   { label: "Payment\nCompleted", icon: "check_circle", key: "payment" },
   { label: "Organisation\nReceived", icon: "check_circle", key: "org_received" },
   { label: "Relief\nStarted", icon: "check_circle", key: "relief_started" },
-  { label: "Supplies\nPurchased", icon: "circle_outline", key: "supplies" },
+  { label: "Supplies\nPurchased", icon: "radio_button_unchecked", key: "supplies" },
 ];
 
 export default function DonorDashboard() {
@@ -71,7 +72,7 @@ export default function DonorDashboard() {
       {/* KPI Cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 16, marginBottom: 24 }}>
         {[
-          { icon: "payments", value: `Rs ${totalCash.toLocaleString()}`, label: "Total Donated", sub: "Across 5 campaigns" },
+          { icon: "payments", value: `Rs ${totalCash.toLocaleString()}`, label: "Total Donated", sub: `Across ${uniqueCampaigns} campaign${uniqueCampaigns === 1 ? "" : "s"}` },
           { icon: "campaign", value: String(uniqueCampaigns), label: "Campaigns Supported", sub: "Active & completed" },
           { icon: "receipt_long", value: String(receiptCount), label: "Receipts", sub: "Download your receipts" },
           { icon: "favorite", value: String(urgentCount), label: "Urgent Campaigns", sub: "Need your support" },
@@ -113,14 +114,14 @@ export default function DonorDashboard() {
                   return (
                     <div key={donation._id} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                       <img
-                        src={donation.campaign?.image || "https://via.placeholder.com/80"}
+                        src={donation.campaign ? campaignImage(donation.campaign) : ""}
                         alt={donation.campaign?.title}
                         style={{ width: 80, height: 80, borderRadius: 10, objectFit: "cover" }}
                       />
                       <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 4 }}>{donation.campaign?.title || "Campaign"}</div>
                         <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 8 }}>
-                          Donation ID: DON-{String(Math.random()).slice(2, 8).toUpperCase()} • Rs {(donation.amount || 0).toLocaleString()}
+                          Receipt: {donation.receiptNo || "—"} • Rs {(donation.amount || 0).toLocaleString()}
                         </div>
                         {/* Timeline */}
                         <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
@@ -179,34 +180,6 @@ export default function DonorDashboard() {
             )}
           </div>
 
-          {/* Latest Fund Usage */}
-          <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: 0 }}>Latest Fund Usage</h3>
-              <button style={{ fontSize: 13, color: "#618764", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>
-                View all →
-              </button>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {[
-                { text: "200 food packs purchased", sub: "For 120 families in Zone 3", date: "15 May 2026", icon: "check_circle", color: "#2f6b41", bg: "#e3f0e6" },
-                { text: "50 medicine kits purchased", sub: "Distributed to 2 clinics", date: "15 May 2026", icon: "check_circle", color: "#2f6b41", bg: "#e3f0e6" },
-                { text: "Clean water bottles delivered", sub: "500 bottles delivered", date: "14 May 2026", icon: "check_circle", color: "#2f6b41", bg: "#e3f0e6" },
-              ].map((item, i) => (
-                <div key={i} style={{ display: "flex", gap: 12, alignItems: "flex-start", paddingBottom: 12, borderBottom: i < 2 ? "1px solid #eef1ec" : "none" }}>
-                  <div style={{ width: 32, height: 32, borderRadius: 8, background: item.bg, display: "grid", placeItems: "center", flexShrink: 0 }}>
-                    <span className="ms" style={{ fontSize: 16, color: item.color }}>{item.icon}</span>
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{item.text}</div>
-                    <div style={{ fontSize: 12, color: "#8a948b" }}>{item.sub}</div>
-                  </div>
-                  <div style={{ fontSize: 11, color: "#9aa39b", whiteSpace: "nowrap" }}>{item.date}</div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* Right column */}
@@ -229,7 +202,7 @@ export default function DonorDashboard() {
                   return (
                     <div key={campaign._id}>
                       <img
-                        src={campaign.image || "https://via.placeholder.com/300x150"}
+                        src={campaignImage(campaign)}
                         alt={campaign.title}
                         style={{ width: "100%", height: 120, borderRadius: 10, objectFit: "cover", marginBottom: 10 }}
                       />
@@ -252,7 +225,7 @@ export default function DonorDashboard() {
           <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: 0 }}>Emergency Alerts</h3>
-              <button style={{ fontSize: 13, color: "#618764", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>
+              <button onClick={() => navigate("/app/donor/campaigns")} style={{ fontSize: 13, color: "#618764", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>
                 View all →
               </button>
             </div>
@@ -294,10 +267,10 @@ export default function DonorDashboard() {
             <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: "0 0 16px" }}>Your Impact</h3>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               {[
-                { icon: "group", value: "120", label: "People helped" },
-                { icon: "campaign", value: "5", label: "Campaigns supported" },
-                { icon: "local_shipping", value: "25", label: "Food packs" },
+                { icon: "campaign", value: String(uniqueCampaigns), label: "Campaigns supported" },
+                { icon: "receipt_long", value: String(receiptCount), label: "Donations made" },
                 { icon: "favorite", value: `Rs ${totalCash.toLocaleString()}`, label: "Total funded" },
+                { icon: "local_fire_department", value: String(urgentCount), label: "Urgent campaigns" },
               ].map((item) => (
                 <div key={item.label} style={{ textAlign: "center", padding: "12px 0" }}>
                   <span className="ms" style={{ fontSize: 24, color: "#618764", display: "block", marginBottom: 6 }}>
@@ -312,26 +285,6 @@ export default function DonorDashboard() {
               ✓ Every donation counts! Your support brings hope and relief.
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Latest Relief Photos */}
-      <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22, marginBottom: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: 0 }}>Latest Relief Photos</h3>
-          <button style={{ fontSize: 13, color: "#618764", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>
-            View all →
-          </button>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 12 }}>
-          {[1, 2, 3, 4].map((i) => (
-            <img
-              key={i}
-              src={`https://via.placeholder.com/200x150?text=Relief+Photo+${i}`}
-              alt={`Relief photo ${i}`}
-              style={{ width: "100%", height: 150, borderRadius: 10, objectFit: "cover", cursor: "pointer" }}
-            />
-          ))}
         </div>
       </div>
 
@@ -350,7 +303,7 @@ export default function DonorDashboard() {
             return (
               <div key={campaign._id} style={{ border: "1px solid #eef1ec", borderRadius: 12, overflow: "hidden" }}>
                 <img
-                  src={campaign.image || "https://via.placeholder.com/250x150"}
+                  src={campaignImage(campaign)}
                   alt={campaign.title}
                   style={{ width: "100%", height: 120, objectFit: "cover" }}
                 />

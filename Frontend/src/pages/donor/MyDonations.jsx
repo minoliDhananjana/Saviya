@@ -16,7 +16,7 @@ export default function MyDonations() {
   const { user } = useAuth();
   const { data: donations, loading, error } = useFetch(fetchMyDonations);
 
-  const totalCash    = (donations || []).filter((d) => d.type === "Cash").reduce((s, d) => s + (d.amount || 0), 0);
+  const totalCash    = (donations || []).filter((d) => d.type === "Cash" && d.status === "Confirmed").reduce((s, d) => s + (d.amount || 0), 0);
   const campaigns    = new Set((donations || []).map((d) => d.campaign?._id)).size;
 
   const downloadPDF = (d) => {

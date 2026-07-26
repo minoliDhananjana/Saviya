@@ -3,17 +3,18 @@ import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import Input from "../../components/ui/Input.jsx";
+import { updateProfile } from "../../services/authService.js";
 
 const ALL_SKILLS = ["Medical", "Translation", "Logistics", "Driver", "Coordination", "First Aid", "Construction", "IT Support"];
 const ALL_AVAIL  = ["Weekdays", "Evenings", "Weekends", "Emergency"];
 
 export default function VolProfile() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
 
   const [name,   setName]   = useState(user?.name  || "");
-  const [loc,    setLoc]    = useState(user?.district || "Colombo");
-  const [skills, setSkills] = useState(["Medical", "Translation"]);
-  const [avail,  setAvail]  = useState(["Weekdays", "Evenings"]);
+  const [loc,    setLoc]    = useState(user?.district || "");
+  const [skills, setSkills] = useState(user?.skills || []);
+  const [avail,  setAvail]  = useState(user?.availability || []);
   const [saving, setSaving] = useState(false);
 
   const toggle = (arr, setArr, val) =>
@@ -21,9 +22,15 @@ export default function VolProfile() {
 
   const handleSave = async () => {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
-    toast.success("Profile saved");
+    try {
+      const saved = await updateProfile({ name, district: loc, skills, availability: avail });
+      updateUser(saved);
+      toast.success("Profile saved");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not save profile");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const initial = (name || "V")[0].toUpperCase();
@@ -40,7 +47,7 @@ export default function VolProfile() {
             </div>
             <div>
               <div style={{ fontWeight: 600, fontSize: 17 }}>{name || "Volunteer"}</div>
-              <div style={{ fontSize: 13, color: "#7c857d" }}>Volunteer · {loc} · {user?.hoursLogged || 42} hours logged</div>
+              <div style={{ fontSize: 13, color: "#7c857d" }}>Volunteer{loc ? ` · ${loc}` : ""}</div>
             </div>
           </div>
 

@@ -7,11 +7,19 @@ import {
   getCampaignDonations,
   getIncomingDonations,
   getAllDonations,
+  createPaypalDonationOrder,
+  capturePaypalDonationOrder,
+  createStripeDonationIntent,
+  confirmStripeDonationIntent,
 } from "../controllers/donationController.js";
 
 const router = express.Router();
 
 router.post("/", protect, authorize("donor"), createDonation);
+router.post("/paypal/create-order", protect, authorize("donor"), createPaypalDonationOrder);
+router.post("/paypal/capture-order", protect, authorize("donor"), capturePaypalDonationOrder);
+router.post("/stripe/create-intent", protect, authorize("donor"), createStripeDonationIntent);
+router.post("/stripe/confirm-intent", protect, authorize("donor"), confirmStripeDonationIntent);
 router.get("/mine", protect, authorize("donor"), getMyDonations);
 router.get("/campaign/:id", protect, authorize("organisation"), getCampaignDonations);
 router.get("/org/incoming", protect, authorize("organisation"), getIncomingDonations);

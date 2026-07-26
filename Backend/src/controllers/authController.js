@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import User from "../model/User.js";
 import generateToken from "../utils/generateToken.js";
 import { sendEmail } from "../services/emailService.js";
+import serverError from "../utils/serverError.js";
 
 const formatUser = (user) => ({
   _id: user._id,
@@ -26,6 +27,12 @@ export const register = async (req, res) => {
 
     if (!role) {
       return res.status(400).json({ success: false, message: "Role is required" });
+    }
+
+    // Admin accounts are provisioned directly (see AdminLoginPage) — never
+    // through public self-registration.
+    if (!["donor", "organisation", "volunteer"].includes(role)) {
+      return res.status(400).json({ success: false, message: "Invalid role" });
     }
 
     // Build user data based on role
@@ -65,22 +72,12 @@ export const register = async (req, res) => {
       };
     }
 
-    if (role === "admin") {
-      // Use email as name fallback if not provided
-      userData = {
-        ...userData,
-        name: req.body.name || req.body.email,
-        accessCode: req.body.accessCode,
-      };
-    }
-
     const existingUser = await User.findOne({ email: userData.email });
     if (existingUser) {
       return res.status(400).json({ success: false, message: "Email already registered" });
     }
 
     const user = await User.create(userData);
-    const token = generateToken(res, user._id);
 
     // Send confirmation email based on role (async — don't wait)
     if (role === "donor") {
@@ -91,13 +88,27 @@ export const register = async (req, res) => {
       sendEmail(user.email, "volunteerRegistrationConfirm", user);
     }
 
+    // Orgs/volunteers need admin approval first — don't hand out a working
+    // session token yet (mirrors the pending check in login()). Without this,
+    // a newly-registered, unapproved account could call the real API directly,
+    // making the approval step purely cosmetic.
+    if (user.verificationStatus === "pending") {
+      return res.status(201).json({
+        success: true,
+        pendingApproval: true,
+        message: "Registration submitted! Your account is pending admin review.",
+        user: formatUser(user),
+      });
+    }
+
+    const token = generateToken(res, user._id);
     res.status(201).json({
       success: true,
       token,
       user: formatUser(user),
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    serverError(res, error);
   }
 };
 
@@ -149,7 +160,7 @@ export const login = async (req, res) => {
       user: formatUser(user),
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    serverError(res, error);
   }
 };
 
@@ -172,7 +183,32 @@ export const getMe = async (req, res) => {
     const user = await User.findById(req.user._id);
     res.json({ success: true, user });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    serverError(res, error);
+  }
+};
+
+// @desc    Update the logged-in user's own editable profile fields
+// @route   PATCH /api/auth/me
+// @access  Private
+export const updateProfile = async (req, res) => {
+  try {
+    // Whitelist per role — never let a user touch verification/role/account fields.
+    const ALLOWED = {
+      donor: ["name", "nic", "dob", "district", "address", "givingPreferences", "emailNotifications"],
+      volunteer: ["name", "district", "skills", "availability"],
+      organisation: ["contactPerson"],
+      admin: ["name"],
+    };
+    const allowed = ALLOWED[req.user.role] || [];
+    const update = {};
+    for (const key of allowed) {
+      if (req.body[key] !== undefined) update[key] = req.body[key];
+    }
+
+    const user = await User.findByIdAndUpdate(req.user._id, update, { new: true, runValidators: true });
+    res.json({ success: true, user: formatUser(user) });
+  } catch (error) {
+    serverError(res, error);
   }
 };
 
@@ -202,7 +238,7 @@ export const forgotPassword = async (req, res) => {
 
     res.json(genericResponse);
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    serverError(res, error);
   }
 };
 
@@ -233,6 +269,6 @@ export const resetPassword = async (req, res) => {
 
     res.json({ success: true, message: "Password has been reset — you can now log in" });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    serverError(res, error);
   }
 };

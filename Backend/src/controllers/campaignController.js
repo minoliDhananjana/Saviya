@@ -1,4 +1,5 @@
 import Campaign from "../model/Campaign.js";
+import serverError from "../utils/serverError.js";
 
 // GET /api/campaigns  — public
 export const getCampaigns = async (req, res) => {
@@ -7,11 +8,11 @@ export const getCampaigns = async (req, res) => {
     const filter = { status: { $in: ["active", "urgent"] } };
     if (type && type !== "all") filter.type = type;
     const campaigns = await Campaign.find(filter)
-      .populate("organisation", "orgName isVerified bankDetails")
+      .populate("organisation", "orgName isVerified")
       .sort({ createdAt: -1 });
     res.json({ success: true, campaigns });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -21,7 +22,7 @@ export const getOrgCampaigns = async (req, res) => {
     const campaigns = await Campaign.find({ organisation: req.user._id }).sort({ createdAt: -1 });
     res.json({ success: true, campaigns });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -33,19 +34,21 @@ export const getPendingCampaigns = async (req, res) => {
       .sort({ createdAt: -1 });
     res.json({ success: true, campaigns });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
-// GET /api/campaigns/:id  — public
+// GET /api/campaigns/:id  — public (bank details only included for a logged-in donor, who needs them to donate)
 export const getCampaign = async (req, res) => {
   try {
-    const campaign = await Campaign.findById(req.params.id)
-      .populate("organisation", "orgName isVerified registrationNo bankDetails");
+    const orgFields = req.user?.role === "donor"
+      ? "orgName isVerified registrationNo bankDetails"
+      : "orgName isVerified registrationNo";
+    const campaign = await Campaign.findById(req.params.id).populate("organisation", orgFields);
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
     res.json({ success: true, campaign });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -70,7 +73,7 @@ export const createCampaign = async (req, res) => {
     });
     res.status(201).json({ success: true, campaign });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -78,11 +81,26 @@ export const createCampaign = async (req, res) => {
 export const updateCampaignStatus = async (req, res) => {
   try {
     const { status } = req.body;
-    const campaign = await Campaign.findByIdAndUpdate(req.params.id, { status }, { new: true });
+    const campaign = await Campaign.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true });
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
     res.json({ success: true, campaign });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
+  }
+};
+
+// PATCH /api/campaigns/:id/close  — org only, own campaign
+export const closeCampaign = async (req, res) => {
+  try {
+    const campaign = await Campaign.findOneAndUpdate(
+      { _id: req.params.id, organisation: req.user._id, status: { $in: ["active", "urgent"] } },
+      { status: "closed" },
+      { new: true, runValidators: true }
+    );
+    if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found or not closable" });
+    res.json({ success: true, campaign });
+  } catch (err) {
+    serverError(res, err);
   }
 };
 
@@ -98,6 +116,6 @@ export const logFundUsage = async (req, res) => {
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
     res.json({ success: true, fundUsage: campaign.fundUsage });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };

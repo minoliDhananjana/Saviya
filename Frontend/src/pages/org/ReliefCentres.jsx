@@ -1,63 +1,161 @@
+import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
+import { GoogleMap, MarkerF, InfoWindowF, useJsApiLoader } from "@react-google-maps/api";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { fetchNearbyOrganisations, updateOrgLocation } from "../../services/organisationService.js";
 
-const CENTRES = [
-  { id: 1, name: "Sarvodaya HQ",       area: "Moratuwa",    dist: "12 km",  detail: "2,400 food packs · 300 medical kits · 80 volunteers on site", status: "Your centre",      sf: "#2f4a33",  sb: "#e6efe6", pin: "#2f4a33", left: "48%", top: "62%" },
-  { id: 2, name: "Gampaha Relief Post", area: "Gampaha",     dist: "28 km",  detail: "Surplus: 800 food packs · Needs: blankets, drinking water",     status: "Has surplus",      sf: "#2f6b41",  sb: "#e3f0e6", pin: "#46714b", left: "55%", top: "38%" },
-  { id: 3, name: "Ratnapura Camp",      area: "Ratnapura",   dist: "64 km",  detail: "Critical: rice, ORS packets · 140 families displaced",           status: "Needs supplies",   sf: "#9a7423",  sb: "#f4ecd6", pin: "#9a7423", left: "34%", top: "70%" },
-  { id: 4, name: "Colombo South Hub",   area: "Wellawatte",  dist: "8 km",   detail: "Surplus: clothes, blankets · Capacity: 600 beneficiaries",        status: "Has surplus",      sf: "#2f6b41",  sb: "#e3f0e6", pin: "#46714b", left: "44%", top: "58%" },
-  { id: 5, name: "Kalutara Station",    area: "Kalutara",    dist: "45 km",  detail: "Needs: medicine, first-aid · 230 evacuees registered",            status: "Needs supplies",   sf: "#9a7423",  sb: "#f4ecd6", pin: "#9a7423", left: "40%", top: "76%" },
-];
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
+const SRI_LANKA_CENTER = { lat: 7.8731, lng: 80.7718 };
+const SEARCH_RADIUS_KM = 200;
 
 export default function ReliefCentres() {
+  const { user, updateUser } = useAuth();
+  const { isLoaded, loadError } = useJsApiLoader({ id: "saviya-google-map", googleMapsApiKey: GOOGLE_MAPS_API_KEY });
+  const [centres, setCentres] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [active, setActive] = useState(null);
+  const [locating, setLocating] = useState(false);
+
+  const myCoords = user?.location?.coordinates; // [lng, lat]
+  const myLat = myCoords?.[1];
+  const myLng = myCoords?.[0];
+  const center = myCoords ? { lat: myLat, lng: myLng } : SRI_LANKA_CENTER;
+
+  useEffect(() => {
+    if (myLat == null || myLng == null) return;
+    setLoading(true);
+    fetchNearbyOrganisations(myLat, myLng, SEARCH_RADIUS_KM)
+      .then((orgs) => setCentres(orgs.filter((o) => o._id !== user._id)))
+      .catch(() => toast.error("Failed to load nearby relief centres"))
+      .finally(() => setLoading(false));
+  }, [myLat, myLng, user?._id]);
+
+  const shareLocation = () => {
+    if (!navigator.geolocation) { toast.error("Geolocation not supported in this browser"); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const saved = await updateOrgLocation(pos.coords.latitude, pos.coords.longitude);
+          updateUser({ location: saved });
+          toast.success("Location saved");
+        } catch (err) {
+          toast.error(err.response?.data?.message || "Failed to save location");
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => { toast.error("Couldn't get your location — check browser permissions"); setLocating(false); },
+      { timeout: 8000 }
+    );
+  };
+
   return (
     <PortalLayout
       title="Nearby relief centres"
-      subtitle="Registered centres that can share or receive surplus supplies. Coordinate transfers to balance stock across zones."
+      subtitle="Verified organisations near you that can share or receive surplus supplies."
     >
+      {!myCoords && (
+        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 4 }}>Set your relief centre's location</div>
+            <div style={{ fontSize: 13, color: "#7c857d" }}>We need this to show which verified organisations are near you.</div>
+          </div>
+          <button onClick={shareLocation} disabled={locating}
+            style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 10, padding: "11px 18px", font: "600 13.5px 'Hanken Grotesk'", cursor: locating ? "default" : "pointer", whiteSpace: "nowrap" }}>
+            {locating ? "Locating…" : "Share my location"}
+          </button>
+        </div>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 18 }}>
         {/* Map */}
         <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, overflow: "hidden" }}>
           <div style={{ background: "#212a24", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
             <span className="ms" style={{ fontSize: 18, color: "#9ec3a2" }}>pin_drop</span>
-            <span style={{ fontWeight: 600, fontSize: 14.5 }}>Relief centre network · Western Province</span>
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>{CENTRES.length} centres</span>
+            <span style={{ fontWeight: 600, fontSize: 14.5 }}>Relief centre network</span>
+            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>{centres.length} nearby</span>
           </div>
-          <div style={{ position: "relative", height: 440, background: "radial-gradient(120% 80% at 40% 30%,#dfe8da 0%,#cdd9c8 55%,#bcccb8 100%)" }}>
-            {/* Sri Lanka shape */}
-            <div style={{ position: "absolute", left: "26%", top: "8%", width: "50%", height: "84%", background: "linear-gradient(160deg,#a9c4a0,#86a87e)", borderRadius: "46% 54% 50% 50% / 42% 40% 60% 58%", boxShadow: "inset 0 0 40px rgba(60,90,64,.25)" }} />
-
-            {/* Centre pins */}
-            {CENTRES.map((c) => (
-              <div key={c.id} style={{ position: "absolute", left: c.left, top: c.top, transform: "translate(-50%,-50%)", textAlign: "center" }}>
-                <div style={{ width: 16, height: 16, background: c.pin, border: "2.5px solid #fff", borderRadius: "50%", boxShadow: "0 2px 8px rgba(0,0,0,.3)", margin: "0 auto" }} />
-                <div style={{ fontSize: 10.5, fontWeight: 600, color: "#2f4a33", marginTop: 3, textShadow: "0 1px 2px rgba(255,255,255,.85)", whiteSpace: "nowrap" }}>{c.name}</div>
+          <div style={{ position: "relative", height: 440 }}>
+            {!GOOGLE_MAPS_API_KEY && (
+              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#8a948b", fontSize: 13.5 }}>
+                Map unavailable — Google Maps API key not configured.
               </div>
-            ))}
-
+            )}
+            {GOOGLE_MAPS_API_KEY && loadError && (
+              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#a8482a", fontSize: 13.5 }}>
+                Failed to load Google Maps.
+              </div>
+            )}
+            {GOOGLE_MAPS_API_KEY && !loadError && !isLoaded && (
+              <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#8a948b", fontSize: 13.5 }}>Loading map…</div>
+            )}
+            {GOOGLE_MAPS_API_KEY && isLoaded && (
+              <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={center} zoom={myCoords ? 9.5 : 7.4}>
+                {myCoords && (
+                  <MarkerF
+                    position={center}
+                    onClick={() => setActive({ name: "Your centre", mine: true, pos: center })}
+                    icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#2f4a33", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 10 }}
+                  />
+                )}
+                {centres.filter((c) => c.location?.coordinates).map((c) => {
+                  const pos = { lat: c.location.coordinates[1], lng: c.location.coordinates[0] };
+                  return (
+                    <MarkerF
+                      key={c._id}
+                      position={pos}
+                      onClick={() => setActive({ name: c.orgName, district: c.district, distanceKm: c.distanceKm, pos })}
+                      icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#46714b", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 8 }}
+                    />
+                  );
+                })}
+                {active && (
+                  <InfoWindowF position={active.pos} onCloseClick={() => setActive(null)}>
+                    <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", minWidth: 140 }}>
+                      <div style={{ fontWeight: 700, fontSize: 13 }}>{active.name}</div>
+                      <div style={{ fontSize: 11.5, color: "#5b665d" }}>
+                        {active.mine ? "Your relief centre" : `${active.district || ""}${active.distanceKm != null ? ` · ${active.distanceKm} km away` : ""}`}
+                      </div>
+                    </div>
+                  </InfoWindowF>
+                )}
+              </GoogleMap>
+            )}
             {/* Legend */}
-            <div style={{ position: "absolute", left: 16, bottom: 16, background: "rgba(255,255,255,.95)", borderRadius: 11, padding: "11px 14px", fontSize: 12, display: "flex", flexDirection: "column", gap: 7 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 7 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#46714b", display: "inline-block" }} />Has surplus to share</span>
-              <span style={{ display: "flex", alignItems: "center", gap: 7 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#9a7423", display: "inline-block" }} />Needs supplies</span>
-              <span style={{ display: "flex", alignItems: "center", gap: 7 }}><span style={{ width: 10, height: 10, borderRadius: "50%", background: "#2f4a33", display: "inline-block" }} />Your centre</span>
-            </div>
+            {GOOGLE_MAPS_API_KEY && isLoaded && (
+              <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,.94)", borderRadius: 10, padding: "9px 12px", fontSize: 11.5, display: "flex", gap: 14, pointerEvents: "none" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#2f4a33", display: "inline-block" }} />Your centre</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#46714b", display: "inline-block" }} />Verified org</span>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Centre list */}
         <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20, overflowY: "auto", maxHeight: 500 }}>
-          <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 6px" }}>Centres & supply status</h3>
-          {CENTRES.map((c) => (
-            <div key={c.id} style={{ padding: "14px 0", borderTop: "1px solid #eef1ec" }}>
+          <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 6px" }}>Nearby centres</h3>
+          {!myCoords && (
+            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>Set your location to see nearby centres.</div>
+          )}
+          {myCoords && loading && (
+            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>Loading…</div>
+          )}
+          {myCoords && !loading && centres.length === 0 && (
+            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>No other verified organisations found within {SEARCH_RADIUS_KM}km.</div>
+          )}
+          {centres.map((c) => (
+            <div key={c._id} style={{ padding: "14px 0", borderTop: "1px solid #eef1ec" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 5 }}>
-                <span className="ms" style={{ fontSize: 18, color: c.pin }}>warehouse</span>
-                <span style={{ fontWeight: 600, fontSize: 14, flex: 1, minWidth: 0 }}>{c.name}</span>
-                <span style={{ fontSize: 11, fontWeight: 600, color: c.sf, background: c.sb, padding: "3px 9px", borderRadius: 999, whiteSpace: "nowrap" }}>{c.status}</span>
+                <span className="ms" style={{ fontSize: 18, color: "#46714b" }}>warehouse</span>
+                <span style={{ fontWeight: 600, fontSize: 14, flex: 1, minWidth: 0 }}>{c.orgName}</span>
               </div>
-              <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 6 }}>{c.area} · {c.dist}</div>
-              <div style={{ fontSize: 12.5, color: "#5b665d", marginBottom: 10 }}>{c.detail}</div>
-              <button onClick={() => toast.success(`Coordinating transfer with ${c.name}…`)}
-                style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#27302a", display: "flex", alignItems: "center", gap: 6 }}>
+              <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 10 }}>{c.district} · {c.distanceKm} km away</div>
+              <button
+                onClick={() => toast("Direct coordination isn't available yet — reach out via their contact details", { icon: "🚧" })}
+                style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#27302a", display: "flex", alignItems: "center", gap: 6 }}
+              >
                 <span className="ms" style={{ fontSize: 15 }}>swap_horiz</span>Coordinate transfer
               </button>
             </div>

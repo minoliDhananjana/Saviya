@@ -1,12 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { GoogleMap, MarkerF, InfoWindowF, useJsApiLoader } from "@react-google-maps/api";
 import PublicLayout from "../components/layout/PublicLayout.jsx";
-
+import Badulla from "../assets/images/Badulla Recovery.png";
+import hope from '../assets/images/Bridging hope initiative.png';
+import sarvodaya from "../assets/images/Sarvodaya.png";
+import mataraPhoto from "../assets/images/Matara Flood Recovery.png";
+import mannarPhoto from "../assets/images/Manner Drough Reilef.png";
+import heroPhoto from "../assets/images/Manusath Derana.png";
 // Mock data 
 const CAMPAIGNS = [
   {
     id: 1, type: "Flood",     typeIcon: "flood",
-    tint: "linear-gradient(135deg,#39606b,#6c9aa0)",
+    headerImage: sarvodaya,
     urgLabel: "Critical", urgFg: "#a8482a", urgBg: "#f7e7df",
     loc: "Kelani River Basin, Western Province",
     name: "Kelani River Flood Relief",
@@ -31,6 +37,7 @@ const CAMPAIGNS = [
   {
     id: 4, type: "Flood",     typeIcon: "flood",
     tint: "linear-gradient(135deg,#39606b,#6c9aa0)",
+    headerImage: mataraPhoto,
     urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
     loc: "Matara District, Southern Province",
     name: "Matara Flood Recovery",
@@ -39,6 +46,7 @@ const CAMPAIGNS = [
   {
     id: 5, type: "Drought",   typeIcon: "water_drop",
     tint: "linear-gradient(135deg,#8a7c4d,#bfae77)",
+    headerImage: mannarPhoto,
     urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
     loc: "Mannar District, Northern Province",
     name: "Mannar Drought Relief",
@@ -47,6 +55,7 @@ const CAMPAIGNS = [
   {
     id: 6, type: "Landslide", typeIcon: "landslide",
     tint: "linear-gradient(135deg,#6f6147,#a89377)",
+    headerImage: Badulla,
     urgLabel: "Stable",   urgFg: "#2f6b41", urgBg: "#e3f0e6",
     loc: "Badulla District, Uva Province",
     name: "Badulla Hill Recovery",
@@ -68,16 +77,27 @@ const GALLERY = [
   { colSpan: 2, rowSpan: 1, tint: "linear-gradient(135deg,#8a7c4d,#bfae77)", tag: "Drought Aid",   icon: "water_drop", loc: "Mannar, Northern", caption: "Clean water delivery to remote villages" },
 ];
 
-const MAP_PINS = [
-  { left: "44%", top: "52%", size: 14, sev: "#a8482a" },
-  { left: "38%", top: "62%", size: 12, sev: "#a8482a" },
-  { left: "52%", top: "44%", size: 11, sev: "#9a7423" },
-  { left: "34%", top: "28%", size: 10, sev: "#9a7423" },
-  { left: "60%", top: "30%", size: 9,  sev: "#9a7423" },
-  { left: "48%", top: "70%", size: 10, sev: "#46714b" },
-  { left: "42%", top: "82%", size: 9,  sev: "#46714b" },
-  { left: "56%", top: "58%", size: 8,  sev: "#46714b" },
-  { left: "30%", top: "46%", size: 9,  sev: "#9a7423" },
+const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
+const SRI_LANKA_CENTER = { lat: 7.8731, lng: 80.7718 };
+
+// Real Sri Lankan locations for the active disaster zones shown above —
+// hand-placed since this is illustrative marketing content, not live data.
+const DISASTER_ZONES = [
+  { name: "Kelani River Flood Relief",     pos: { lat: 6.9553, lng: 79.9217 }, severity: "Critical", color: "#a8482a" },
+  { name: "Ratnapura Landslide Emergency", pos: { lat: 6.6828, lng: 80.4128 }, severity: "Critical", color: "#a8482a" },
+  { name: "Northern Cyclone Shelter Fund", pos: { lat: 9.6615, lng: 80.0255 }, severity: "High",     color: "#9a7423" },
+  { name: "Matara Flood Recovery",         pos: { lat: 5.9549, lng: 80.5550 }, severity: "High",     color: "#9a7423" },
+  { name: "Mannar Drought Relief",         pos: { lat: 8.9810, lng: 79.9044 }, severity: "High",     color: "#9a7423" },
+  { name: "Badulla Hill Recovery",         pos: { lat: 6.9934, lng: 81.0550 }, severity: "Stable",   color: "#46714b" },
+];
+
+// Real HQ locations of relief organisations active on the platform.
+const RELIEF_ORGS = [
+  { name: "Sarvodaya",              pos: { lat: 6.7730, lng: 79.8816 } },
+  { name: "Red Cross Sri Lanka",    pos: { lat: 6.9161, lng: 79.8560 } },
+  { name: "CARE International",    pos: { lat: 6.9101, lng: 79.8674 } },
+  { name: "Save the Children LK",   pos: { lat: 6.8905, lng: 79.8565 } },
+  { name: "World Vision Lanka",     pos: { lat: 6.8845, lng: 79.8770 } },
 ];
 
 const fmt = (n) =>
@@ -90,7 +110,13 @@ function CampaignCard({ c }) {
   return (
     <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(31,38,34,.04)", display: "flex", flexDirection: "column" }}>
       {/* Tint header */}
-      <div style={{ height: 150, background: c.tint, position: "relative" }}>
+      <div style={{
+        height: 150,
+        position: "relative",
+        ...(c.headerImage
+          ? { backgroundImage: `url(${c.headerImage})`, backgroundSize: "cover", backgroundPosition: "center" }
+          : { background: c.tint }),
+      }}>
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 100%)" }} />
         <div style={{ position: "absolute", top: 13, left: 13, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.92)", padding: "5px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600, color: "#2f4a33" }}>
           <span className="ms" style={{ fontSize: 15 }}>{c.typeIcon}</span>{c.type}
@@ -106,7 +132,10 @@ function CampaignCard({ c }) {
       {/* Body */}
       <div style={{ padding: "17px 18px 19px", display: "flex", flexDirection: "column", flex: 1 }}>
         <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600, margin: "0 0 5px", lineHeight: 1.2 }}>{c.name}</h3>
-        <div style={{ fontSize: 13, color: "#7c857d", marginBottom: 14 }}>by {c.org}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, color: "#7c857d", marginBottom: 14 }}>
+          {c.orgImage && <img src={c.orgImage} alt={c.org} style={{ width: 20, height: 20, borderRadius: "50%", objectFit: "cover" }} />}
+          by {c.org}
+        </div>
 
         {/* Progress */}
         <div style={{ height: 8, background: "#eef1ec", borderRadius: 6, overflow: "hidden", marginTop: "auto" }}>
@@ -144,7 +173,85 @@ function CampaignCard({ c }) {
   );
 }
 
-//  Main Page 
+//  Transparency section map — real Google Map, real Sri Lankan coordinates
+function TransparencyMap() {
+  const { isLoaded, loadError } = useJsApiLoader({
+    id: "saviya-google-map",
+    googleMapsApiKey: GOOGLE_MAPS_API_KEY,
+  });
+  const [active, setActive] = useState(null);
+
+  return (
+    <div style={{ position: "relative", height: 340 }}>
+      {!GOOGLE_MAPS_API_KEY && (
+        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#8a948b", fontSize: 13.5 }}>
+          Map unavailable — Google Maps API key not configured.
+        </div>
+      )}
+      {GOOGLE_MAPS_API_KEY && loadError && (
+        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#a8482a", fontSize: 13.5 }}>
+          Failed to load Google Maps.
+        </div>
+      )}
+      {GOOGLE_MAPS_API_KEY && !loadError && !isLoaded && (
+        <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#8a948b", fontSize: 13.5 }}>Loading map…</div>
+      )}
+      {GOOGLE_MAPS_API_KEY && isLoaded && (
+        <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={SRI_LANKA_CENTER} zoom={7.4}>
+          {DISASTER_ZONES.map((z) => (
+            <MarkerF
+              key={z.name}
+              position={z.pos}
+              onClick={() => setActive({ ...z, kind: "zone" })}
+              icon={{
+                path: window.google.maps.SymbolPath.CIRCLE,
+                fillColor: z.color,
+                fillOpacity: 1,
+                strokeColor: "#fff",
+                strokeWeight: 2,
+                scale: 9,
+              }}
+            />
+          ))}
+          {RELIEF_ORGS.map((o) => (
+            <MarkerF
+              key={o.name}
+              position={o.pos}
+              onClick={() => setActive({ ...o, kind: "org" })}
+              icon={{
+                path: window.google.maps.SymbolPath.CIRCLE,
+                fillColor: "#2f5a6b",
+                fillOpacity: 1,
+                strokeColor: "#fff",
+                strokeWeight: 2,
+                scale: 7,
+              }}
+            />
+          ))}
+          {active && (
+            <InfoWindowF position={active.pos} onCloseClick={() => setActive(null)}>
+              <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", minWidth: 140 }}>
+                <div style={{ fontWeight: 700, fontSize: 13 }}>{active.name}</div>
+                <div style={{ fontSize: 11.5, color: "#5b665d" }}>{active.kind === "zone" ? `${active.severity} · disaster zone` : "Relief organisation"}</div>
+              </div>
+            </InfoWindowF>
+          )}
+        </GoogleMap>
+      )}
+      {/* Legend */}
+      <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,.94)", borderRadius: 10, padding: "9px 12px", fontSize: 11.5, display: "flex", gap: 14, pointerEvents: "none" }}>
+        {[{ color: "#a8482a", label: "Critical" }, { color: "#9a7423", label: "High" }, { color: "#46714b", label: "Stable" }, { color: "#2f5a6b", label: "Relief org" }].map((l) => (
+          <span key={l.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ width: 9, height: 9, borderRadius: "50%", background: l.color, display: "inline-block" }} />
+            {l.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+//  Main Page
 export default function LandingPage() {
   const navigate         = useNavigate();
   const [showBanner, setShowBanner] = useState(true);
@@ -212,12 +319,8 @@ export default function LandingPage() {
 
         {/* Right — Hero visual */}
         <div style={{ position: "relative" }}>
-          <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 60px -28px rgba(50,70,52,.55)", aspectRatio: "4/5", background: "linear-gradient(150deg,#4a6b50,#8cae7f)", display: "flex", alignItems: "flex-end" }}>
-            {/* Placeholder relief photo area */}
-            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12 }}>
-              <span className="ms" style={{ fontSize: 56, color: "rgba(255,255,255,.35)" }}>photo_camera</span>
-              <span style={{ fontSize: 13, color: "rgba(255,255,255,.4)", fontWeight: 500 }}>Relief field photo</span>
-            </div>
+          <div style={{ position: "relative", borderRadius: 24, overflow: "hidden", boxShadow: "0 30px 60px -28px rgba(50,70,52,.55)", aspectRatio: "4/5", display: "flex", alignItems: "flex-end" }}>
+            <img src={heroPhoto} alt="Relief field work" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
 
             {/* Campaign progress card overlay */}
             <div style={{ position: "absolute", left: 18, bottom: 18, right: 18, background: "rgba(255,255,255,.94)", backdropFilter: "blur(8px)", borderRadius: 16, padding: "15px 17px", pointerEvents: "none" }}>
@@ -233,17 +336,6 @@ export default function LandingPage() {
                 <span><b style={{ color: "#2f4a33" }}>Rs 4.2M</b> raised</span>
                 <span>70% of Rs 6M</span>
               </div>
-            </div>
-          </div>
-
-          {/* Floating badge — Verified org */}
-          <div className="animate-floaty" style={{ position: "absolute", top: -16, left: -18, background: "#fff", borderRadius: 14, padding: "12px 15px", boxShadow: "0 14px 30px -14px rgba(31,38,34,.4)", display: "flex", alignItems: "center", gap: 11 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: "#e6efe6", display: "grid", placeItems: "center" }}>
-              <span className="ms" style={{ fontSize: 22, color: "#2f6b41" }}>verified_user</span>
-            </div>
-            <div style={{ lineHeight: 1.15 }}>
-              <div style={{ fontWeight: 700, fontSize: 14, color: "#27302a" }}>Verified org</div>
-              <div style={{ fontSize: 11.5, color: "#7c857d" }}>Sarvodaya</div>
             </div>
           </div>
 
@@ -402,27 +494,9 @@ export default function LandingPage() {
               <div style={{ background: "#212a24", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
                 <span className="ms" style={{ fontSize: 18, color: "#9ec3a2" }}>map</span>
                 <span style={{ fontWeight: 600, fontSize: 14.5 }}>Live disaster map · Sri Lanka</span>
-                <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>9 active zones</span>
+                <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>{DISASTER_ZONES.length} active zones</span>
               </div>
-              <div style={{ position: "relative", height: 340, background: "radial-gradient(120% 80% at 40% 30%,#dfe8da 0%,#cdd9c8 60%,#bcccb8 100%)" }}>
-                {/* Island shape */}
-                <div style={{ position: "absolute", left: "30%", top: "8%", width: "42%", height: "84%", background: "linear-gradient(160deg,#a9c4a0,#86a87e)", borderRadius: "48% 52% 46% 54%/40% 38% 62% 60%", boxShadow: "inset 0 0 30px rgba(60,90,64,.25)" }} />
-                {/* Pins */}
-                {MAP_PINS.map((p, i) => (
-                  <div key={i} style={{ position: "absolute", left: p.left, top: p.top, transform: "translate(-50%,-50%)" }}>
-                    <div style={{ width: p.size, height: p.size, background: p.sev, border: "2px solid #fff", borderRadius: "50%", boxShadow: "0 2px 6px rgba(0,0,0,.25)" }} />
-                  </div>
-                ))}
-                {/* Legend */}
-                <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,.94)", borderRadius: 10, padding: "9px 12px", fontSize: 11.5, display: "flex", gap: 14 }}>
-                  {[{ color: "#a8482a", label: "Critical" }, { color: "#9a7423", label: "High" }, { color: "#46714b", label: "Stable" }].map((l) => (
-                    <span key={l.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: l.color, display: "inline-block" }} />
-                      {l.label}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <TransparencyMap />
             </div>
           </div>
         </div>

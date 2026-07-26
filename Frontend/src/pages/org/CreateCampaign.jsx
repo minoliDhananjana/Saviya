@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
+import { createCampaign } from "../../services/campaignService.js";
 
 const DISASTER_TYPES = ["Flood", "Landslide", "Cyclone", "Drought", "Storm"];
 const NEED_TYPES = [
@@ -25,13 +26,27 @@ export default function CreateCampaign() {
 
   const toggleNeed = (key) => setNeeds((prev) => prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]);
 
-  const onSubmit = async () => {
+  const onSubmit = async (data) => {
     if (needs.length === 0) { toast.error("Select at least one type of need"); return; }
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1000));
-    setSubmitting(false);
-    toast.success("Campaign submitted for admin approval!");
-    navigate("/app/org/campaigns");
+    try {
+      await createCampaign({
+        title: data.name,
+        description: data.description,
+        location: data.location,
+        district: data.district,
+        type: data.type,
+        targetAmount: Number(data.target),
+        deadline: data.deadline,
+        needTypes: needs,
+      });
+      toast.success("Campaign submitted for admin approval!");
+      navigate("/app/org/campaigns");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not create campaign");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -55,7 +70,12 @@ export default function CreateCampaign() {
             {/* Location + type */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Location / district</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Specific location</label>
+                <input {...register("location", { required: true })} placeholder="e.g. Kelani River Basin"
+                  style={{ width: "100%", border: `1px solid ${errors.location ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+              </div>
+              <div>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>District</label>
                 <select {...register("district", { required: true })}
                   style={{ width: "100%", border: `1px solid ${errors.district ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
                   <option value="">Select district…</option>

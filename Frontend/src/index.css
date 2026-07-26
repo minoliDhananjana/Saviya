@@ -54,7 +54,7 @@
   --shadow-float:    0 14px 30px -14px rgba(31,38,34,.4);
 }
 
-/* ─── Base styles ───────────────────────────────────────────────────────── */
+/*  Base styles  */
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -69,7 +69,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ─── Material Symbols helper ───────────────────────────────────────────── */
+/*  Material Symbols helper  */
 .ms {
   font-family: "Material Symbols Rounded";
   font-weight: normal;
@@ -85,7 +85,7 @@ body {
   user-select: none;
 }
 
-/* ─── Animations  */
+/* Animations  */
 @keyframes floaty {
   0%, 100% { transform: translateY(0); }
   50%       { transform: translateY(-7px); }
@@ -105,6 +105,6 @@ body {
 .animate-floaty-delay { animation: floaty 5s ease-in-out infinite .9s; }
 .animate-fade-up      { animation: fadeUp .35s ease both; }
 
-/* ─── Scrollbar ─────────────────────────────────────────────────────────── */
+/* Scrollbar */
 ::-webkit-scrollbar       { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: #cdd4cc; border-radius: 6px; }

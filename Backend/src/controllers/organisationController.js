@@ -1,4 +1,5 @@
 import User from "../model/User.js";
+import serverError from "../utils/serverError.js";
 
 // PATCH /api/organisations/bank-details — org only
 export const updateBankDetails = async (req, res) => {
@@ -11,7 +12,7 @@ export const updateBankDetails = async (req, res) => {
     ).select("-password");
     res.json({ success: true, bankDetails: org.bankDetails });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -30,7 +31,7 @@ export const updateLocation = async (req, res) => {
     ).select("-password");
     res.json({ success: true, location: org.location });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
 
@@ -69,6 +70,6 @@ export const getNearbyOrganisations = async (req, res) => {
 
     res.json({ success: true, organisations });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    serverError(res, err);
   }
 };
