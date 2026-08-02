@@ -3,7 +3,7 @@ import landslideImage from "../assets/images/Badulla Recovery.png";
 import cycloneImage from "../assets/images/Bridging hope initiative.png";
 import droughtImage from "../assets/images/Manner Drough Reilef.png";
 import stormImage from "../assets/images/Sarvodaya.png";
-import defaultImage from "../assets/images/Manusath Derana.png";
+import defaultImage from "../assets/logo/saviya logo1.png";
 
 const TYPE_IMAGES = {
   Flood: floodImage,

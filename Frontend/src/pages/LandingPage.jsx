@@ -75,11 +75,11 @@ const STEPS = [
 ];
 
 const GALLERY = [
-  { colSpan: 2, rowSpan: 2, tint: "linear-gradient(135deg,#39606b,#6c9aa0)", tag: "Flood Relief",   icon: "flood",      loc: "Kelani, Western",  caption: "Distributing emergency food packs to displaced families" },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#6f6147,#a89377)", tag: "Landslide",     icon: "landslide",  loc: "Ratnapura",        caption: "Rescue teams clearing debris" },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#2f4a33,#618764)", tag: "Medical",       icon: "medication", loc: "Jaffna, Northern", caption: "Mobile medical camp in session" },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#4d5a72,#8893ad)", tag: "Shelter",       icon: "home",       loc: "Galle, Southern",  caption: "Temporary shelters erected" },
-  { colSpan: 2, rowSpan: 1, tint: "linear-gradient(135deg,#8a7c4d,#bfae77)", tag: "Drought Aid",   icon: "water_drop", loc: "Mannar, Northern", caption: "Clean water delivery to remote villages" },
+  { colSpan: 2, rowSpan: 2, tint: "linear-gradient(135deg,#39606b,#6c9aa0)", tag: "Flood Relief", icon: "flood", loc: "Kelani, Western", caption: "Distributing emergency food packs to displaced families", image: mataraPhoto },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#6f6147,#a89377)", tag: "Landslide", icon: "landslide", loc: "Ratnapura", caption: "Rescue teams clearing debris", image: redcross },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#2f4a33,#618764)", tag: "Medical", icon: "medication", loc: "Jaffna, Northern", caption: "Mobile medical camp in session", image: careinter },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#4d5a72,#8893ad)", tag: "Shelter", icon: "home", loc: "Galle, Southern", caption: "Temporary shelters erected", image: Badulla },
+  { colSpan: 2, rowSpan: 1, tint: "linear-gradient(135deg,#8a7c4d,#bfae77)", tag: "Drought Aid", icon: "water_drop", loc: "Mannar, Northern", caption: "Clean water delivery to remote villages", image: mannarPhoto },
 ];
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
@@ -447,7 +447,18 @@ export default function LandingPage() {
           {GALLERY.map((g, i) => (
             <div
               key={i}
-              style={{ position: "relative", borderRadius: 16, overflow: "hidden", gridColumn: `span ${g.colSpan}`, gridRow: `span ${g.rowSpan}`, background: g.tint, boxShadow: "0 2px 6px rgba(31,38,34,.06)" }}
+              style={{
+                position: "relative",
+                borderRadius: 16,
+                overflow: "hidden",
+                gridColumn: `span ${g.colSpan}`,
+                gridRow: `span ${g.rowSpan}`,
+                background: g.tint,
+                boxShadow: "0 2px 6px rgba(31,38,34,.06)",
+                ...(g.image
+                  ? { backgroundImage: `url(${g.image})`, backgroundSize: "cover", backgroundPosition: "center" }
+                  : {}),
+              }}
             >
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(18,26,20,.78) 100%)", pointerEvents: "none" }} />
               {/* Category pill */}
