@@ -8,6 +8,9 @@ import sarvodaya from "../assets/images/Sarvodaya.png";
 import mataraPhoto from "../assets/images/Matara Flood Recovery.png";
 import mannarPhoto from "../assets/images/Manner Drough Reilef.png";
 import heroPhoto from "../assets/images/Manusath Derana.png";
+import redcross from "../assets/images/redcross.jpg";
+import careinter from "../assets/images/careInternational.png";
+
 // Mock data 
 const CAMPAIGNS = [
   {
@@ -20,6 +23,7 @@ const CAMPAIGNS = [
   },
   {
     id: 2, type: "Landslide", typeIcon: "landslide",
+    headerImage: redcross,
     tint: "linear-gradient(135deg,#6f6147,#a89377)",
     urgLabel: "Critical", urgFg: "#a8482a", urgBg: "#f7e7df",
     loc: "Ratnapura District, Sabaragamuwa",
@@ -28,6 +32,7 @@ const CAMPAIGNS = [
   },
   {
     id: 3, type: "Cyclone",   typeIcon: "cyclone",
+    headerImage: careinter,
     tint: "linear-gradient(135deg,#4d5a72,#8893ad)",
     urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
     loc: "Jaffna Peninsula, Northern Province",
