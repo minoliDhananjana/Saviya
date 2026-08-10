@@ -27,6 +27,12 @@ export const getAllShortages = async (req, res) => {
 export const createShortage = async (req, res) => {
   try {
     const { item, type, zone, haveQuantity, needQuantity } = req.body;
+    if (!item?.trim() || !zone?.trim()) {
+      return res.status(400).json({ success: false, message: "Supply item and zone are required" });
+    }
+    if (Number(haveQuantity) < 0 || !(Number(needQuantity) > 0)) {
+      return res.status(400).json({ success: false, message: "Quantities must be valid positive values" });
+    }
     const shortage = await Shortage.create({
       item, type, zone,
       haveQuantity: Number(haveQuantity),

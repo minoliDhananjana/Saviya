@@ -37,14 +37,14 @@ function StripeCheckoutForm({ campaignId, amount, onSuccess }) {
 
   return (
     <div>
-      <div style={{ border: "1px solid #d7ded7", borderRadius: 10, padding: "12px 13px", marginBottom: 14, background: "#fff" }}>
-        <CardElement options={{ style: { base: { fontSize: "14px", color: "#27302a", "::placeholder": { color: "#9aa39b" } } } }} />
+      <div style={{ border: "1px solid #D8E0E7", borderRadius: 10, padding: "12px 13px", marginBottom: 14, background: "#fff" }}>
+        <CardElement options={{ style: { base: { fontSize: "14px", color: "#1F2937", "::placeholder": { color: "#6B7785" } } } }} />
       </div>
       <button
         type="button"
         onClick={handlePay}
         disabled={processing || !stripe}
-        style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: processing ? "default" : "pointer", opacity: processing ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+        style={{ width: "100%", border: "none", background: "#146C94", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: processing ? "default" : "pointer", opacity: processing ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
       >
         <span className={`ms ${processing ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{processing ? "progress_activity" : "credit_card"}</span>
         {processing ? "Processing…" : `Pay Rs ${amount.toLocaleString()} with card`}
@@ -76,9 +76,9 @@ function TypeBtn({ item, selected, onClick }) {
       style={{
         display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
         padding: "14px 10px", borderRadius: 12, cursor: "pointer", flex: 1,
-        border: selected ? "2px solid #618764" : "1.5px solid #e0e5df",
-        background: selected ? "#e6efe6" : "#fff",
-        color: selected ? "#2f4a33" : "#5b665d",
+        border: selected ? "2px solid #146C94" : "1.5px solid #D8E0E7",
+        background: selected ? "#E7F1F6" : "#fff",
+        color: selected ? "#0A2947" : "#526273",
         transition: "all .12s",
       }}
     >
@@ -180,7 +180,7 @@ export default function DonateModal({ campaign, onClose }) {
     }
   };
 
-  const tint = campaign?.tint || "linear-gradient(135deg,#39606b,#6c9aa0)";
+  const tint = campaign?.tint || "linear-gradient(135deg,#0A2947,#146C94)";
 
   return (
     <div
@@ -205,7 +205,7 @@ export default function DonateModal({ campaign, onClose }) {
           {step === "form" ? (
             <>
               {/* Donation type */}
-              <div style={{ fontSize: 12, fontWeight: 600, color: "#8a948b", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Donation type</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#6B7785", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Donation type</div>
               <div style={{ display: "flex", gap: 8, marginBottom: 22 }}>
                 {TYPE_ITEMS.map((t) => <TypeBtn key={t.id} item={t} selected={type === t.id} onClick={() => { setType(t.id); setCentreId(null); }} />)}
               </div>
@@ -213,14 +213,14 @@ export default function DonateModal({ campaign, onClose }) {
               {/* CASH */}
               {type === "cash" && (
                 <>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: "#8a948b", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Amount (LKR)</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: "#6B7785", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Amount (LKR)</div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 12 }}>
                     {PRESETS.map((p) => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => { setAmount(p); setCustom(""); }}
-                        style={{ border: amount === p && !custom ? "2px solid #618764" : "1.5px solid #e0e5df", background: amount === p && !custom ? "#e6efe6" : "#fff", color: amount === p && !custom ? "#2f4a33" : "#5b665d", borderRadius: 10, padding: "10px 6px", font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer" }}
+                        style={{ border: amount === p && !custom ? "2px solid #146C94" : "1.5px solid #D8E0E7", background: amount === p && !custom ? "#E7F1F6" : "#fff", color: amount === p && !custom ? "#0A2947" : "#526273", borderRadius: 10, padding: "10px 6px", font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer" }}
                       >
                         Rs {p.toLocaleString()}
                       </button>
@@ -230,20 +230,20 @@ export default function DonateModal({ campaign, onClose }) {
                     placeholder="Or enter custom amount"
                     value={custom}
                     onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))}
-                    style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box", marginBottom: 18 }}
+                    style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box", marginBottom: 18 }}
                   />
-                  <div style={{ fontSize: 12, fontWeight: 600, color: "#8a948b", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Payment method</div>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: "#6B7785", textTransform: "uppercase", letterSpacing: ".1em", marginBottom: 10 }}>Payment method</div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 22 }}>
                     {METHODS.map((m) => (
                       <button
                         key={m.id}
                         type="button"
                         onClick={() => setMethod(m.id)}
-                        style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 11, border: method === m.id ? "2px solid #618764" : "1.5px solid #e0e5df", background: method === m.id ? "#e6efe6" : "#fff", cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 11, border: method === m.id ? "2px solid #146C94" : "1.5px solid #D8E0E7", background: method === m.id ? "#E7F1F6" : "#fff", cursor: "pointer" }}
                       >
-                        <span className="ms" style={{ fontSize: 20, color: method === m.id ? "#618764" : "#97a098" }}>{m.icon}</span>
-                        <span style={{ fontWeight: 600, fontSize: 14, color: method === m.id ? "#2f4a33" : "#5b665d" }}>{m.label}</span>
-                        {method === m.id && <span className="ms" style={{ fontSize: 18, color: "#618764", marginLeft: "auto" }}>check_circle</span>}
+                        <span className="ms" style={{ fontSize: 20, color: method === m.id ? "#146C94" : "#6B7785" }}>{m.icon}</span>
+                        <span style={{ fontWeight: 600, fontSize: 14, color: method === m.id ? "#0A2947" : "#526273" }}>{m.label}</span>
+                        {method === m.id && <span className="ms" style={{ fontSize: 18, color: "#146C94", marginLeft: "auto" }}>check_circle</span>}
                       </button>
                     ))}
                   </div>
@@ -252,8 +252,8 @@ export default function DonateModal({ campaign, onClose }) {
                   {(method === "bank" || method === "online_bank") && (
                     <div style={{ marginBottom: 22 }}>
                       {bankDetails?.accountNumber ? (
-                        <div style={{ background: "#f6f7f4", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
-                          <div style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", marginBottom: 8 }}>
+                        <div style={{ background: "#F4F7F9", borderRadius: 12, padding: "14px 16px", marginBottom: 12 }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: "#526273", marginBottom: 8 }}>
                             {method === "online_bank" ? "Transfer to this account via internet banking" : "Deposit to this account"}
                           </div>
                           {[
@@ -263,26 +263,26 @@ export default function DonateModal({ campaign, onClose }) {
                             ["Branch", bankDetails.branch],
                           ].filter(([, v]) => v).map(([label, value]) => (
                             <div key={label} style={{ display: "flex", justifyContent: "space-between", fontSize: 13, padding: "4px 0" }}>
-                              <span style={{ color: "#7c857d" }}>{label}</span>
-                              <span style={{ fontWeight: 600, color: "#27302a" }}>{value}</span>
+                              <span style={{ color: "#6B7785" }}>{label}</span>
+                              <span style={{ fontWeight: 600, color: "#1F2937" }}>{value}</span>
                             </div>
                           ))}
                         </div>
                       ) : (
-                        <div style={{ padding: "12px 14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13, marginBottom: 12 }}>
+                        <div style={{ padding: "12px 14px", borderRadius: 11, background: "#FBE9E9", color: "#C62828", fontSize: 13, marginBottom: 12 }}>
                           This organisation hasn't added bank account details yet — try another payment method.
                         </div>
                       )}
-                      <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>
+                      <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>
                         {method === "online_bank" ? "Transaction / reference number" : "Deposit slip / reference number"}
                       </label>
                       <input
                         placeholder={method === "online_bank" ? "e.g. TXN123456 or bank reference" : "e.g. slip no. or bank reference"}
                         value={depositReference}
                         onChange={(e) => setDepositReference(e.target.value)}
-                        style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }}
+                        style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }}
                       />
-                      <div style={{ fontSize: 11.5, color: "#8a948b", marginTop: 8, lineHeight: 1.5 }}>
+                      <div style={{ fontSize: 11.5, color: "#6B7785", marginTop: 8, lineHeight: 1.5 }}>
                         Your donation will show as <b>pending</b> until the organisation confirms the deposit was received.
                       </div>
                     </div>
@@ -294,13 +294,13 @@ export default function DonateModal({ campaign, onClose }) {
               {type !== "cash" && (
                 <>
                   {/* Delivery toggle */}
-                  <div style={{ display: "flex", gap: 4, background: "#eceeea", borderRadius: 12, padding: 4, marginBottom: 18 }}>
+                  <div style={{ display: "flex", gap: 4, background: "#F4F7F9", borderRadius: 12, padding: 4, marginBottom: 18 }}>
                     {[{ id: "dropoff", label: "Drop off myself", icon: "store" }, { id: "pickup", label: "Request pickup", icon: "local_shipping" }].map((d) => (
                       <button
                         key={d.id}
                         type="button"
                         onClick={() => setDelivery(d.id)}
-                        style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, border: "none", borderRadius: 9, padding: "10px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", background: delivery === d.id ? "#fff" : "transparent", color: delivery === d.id ? "#27302a" : "#6b756d", boxShadow: delivery === d.id ? "0 1px 4px rgba(31,38,34,.12)" : "none" }}
+                        style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, border: "none", borderRadius: 9, padding: "10px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", background: delivery === d.id ? "#fff" : "transparent", color: delivery === d.id ? "#1F2937" : "#526273", boxShadow: delivery === d.id ? "0 1px 4px rgba(31,41,55,.12)" : "none" }}
                       >
                         <span className="ms" style={{ fontSize: 17 }}>{d.icon}</span>{d.label}
                       </button>
@@ -310,19 +310,19 @@ export default function DonateModal({ campaign, onClose }) {
                   {/* Drop off — nearest verified organisations, by real location */}
                   {delivery === "dropoff" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 18 }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", marginBottom: 4 }}>Nearest verified relief organisations</div>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", marginBottom: 4 }}>Nearest verified relief organisations</div>
                       {(nearbyState === "locating" || nearbyState === "loading") && (
-                        <div style={{ padding: "14px", borderRadius: 11, background: "#f6f7f4", color: "#6b756d", fontSize: 13 }}>
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#F4F7F9", color: "#526273", fontSize: 13 }}>
                           {nearbyState === "locating" ? "Finding your location…" : "Looking up nearby organisations…"}
                         </div>
                       )}
                       {nearbyState === "error" && (
-                        <div style={{ padding: "14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#FBE9E9", color: "#C62828", fontSize: 13 }}>
                           Couldn't get your location. Enable location access in your browser, or choose "Request pickup" instead.
                         </div>
                       )}
                       {nearbyState === "done" && nearbyOrgs.length === 0 && (
-                        <div style={{ padding: "14px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                        <div style={{ padding: "14px", borderRadius: 11, background: "#FBE9E9", color: "#C62828", fontSize: 13 }}>
                           No verified organisations found within 100km. Try "Request pickup" instead.
                         </div>
                       )}
@@ -331,14 +331,14 @@ export default function DonateModal({ campaign, onClose }) {
                           key={o._id}
                           type="button"
                           onClick={() => setCentreId(o._id)}
-                          style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 14px", borderRadius: 12, border: centreId === o._id ? "2px solid #618764" : "1.5px solid #e0e5df", background: centreId === o._id ? "#e6efe6" : "#fff", cursor: "pointer", textAlign: "left" }}
+                          style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 14px", borderRadius: 12, border: centreId === o._id ? "2px solid #146C94" : "1.5px solid #D8E0E7", background: centreId === o._id ? "#E7F1F6" : "#fff", cursor: "pointer", textAlign: "left" }}
                         >
-                          <span className="ms" style={{ fontSize: 20, color: centreId === o._id ? "#618764" : "#97a098", marginTop: 1 }}>warehouse</span>
+                          <span className="ms" style={{ fontSize: 20, color: centreId === o._id ? "#146C94" : "#6B7785", marginTop: 1 }}>warehouse</span>
                           <div>
-                            <div style={{ fontWeight: 600, fontSize: 14, color: centreId === o._id ? "#2f4a33" : "#27302a" }}>{o.orgName}</div>
-                            <div style={{ fontSize: 12, color: "#7c857d", marginTop: 2 }}>{o.distanceKm} km away{o.district ? ` · ${o.district}` : ""}</div>
+                            <div style={{ fontWeight: 600, fontSize: 14, color: centreId === o._id ? "#0A2947" : "#1F2937" }}>{o.orgName}</div>
+                            <div style={{ fontSize: 12, color: "#6B7785", marginTop: 2 }}>{o.distanceKm} km away{o.district ? ` · ${o.district}` : ""}</div>
                           </div>
-                          {centreId === o._id && <span className="ms" style={{ fontSize: 18, color: "#618764", marginLeft: "auto" }}>check_circle</span>}
+                          {centreId === o._id && <span className="ms" style={{ fontSize: 18, color: "#146C94", marginLeft: "auto" }}>check_circle</span>}
                         </button>
                       ))}
                     </div>
@@ -348,20 +348,20 @@ export default function DonateModal({ campaign, onClose }) {
                   {delivery === "pickup" && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 18 }}>
                       <div>
-                        <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Pickup address</label>
+                        <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Pickup address</label>
                         <input placeholder="Your address" value={pickup.address} onChange={(e) => setPickup((p) => ({ ...p, address: e.target.value }))}
-                          style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }} />
+                          style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }} />
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                         <div>
-                          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Preferred date</label>
+                          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Preferred date</label>
                           <input type="date" value={pickup.date} onChange={(e) => setPickup((p) => ({ ...p, date: e.target.value }))}
-                            style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }} />
+                            style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box" }} />
                         </div>
                         <div>
-                          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Time window</label>
+                          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Time window</label>
                           <select value={pickup.time} onChange={(e) => setPickup((p) => ({ ...p, time: e.target.value }))}
-                            style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box", background: "#fff" }}>
+                            style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", boxSizing: "border-box", background: "#fff" }}>
                             <option>Morning (8am–12pm)</option>
                             <option>Afternoon (12pm–5pm)</option>
                             <option>Evening (5pm–8pm)</option>
@@ -374,15 +374,15 @@ export default function DonateModal({ campaign, onClose }) {
               )}
 
               {/* Summary + Confirm */}
-              <div style={{ background: "#f6f7f4", borderRadius: 12, padding: "14px 16px", marginBottom: 18 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, color: "#5b665d" }}>
+              <div style={{ background: "#F4F7F9", borderRadius: 12, padding: "14px 16px", marginBottom: 18 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, color: "#526273" }}>
                   <span>Donation type</span>
-                  <span style={{ fontWeight: 600, color: "#27302a", textTransform: "capitalize" }}>{type}</span>
+                  <span style={{ fontWeight: 600, color: "#1F2937", textTransform: "capitalize" }}>{type}</span>
                 </div>
                 {type === "cash" && (
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, color: "#5b665d", marginTop: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, color: "#526273", marginTop: 6 }}>
                     <span>Amount</span>
-                    <span style={{ fontWeight: 700, color: "#2f4a33", fontSize: 15 }}>Rs {finalAmount.toLocaleString()}</span>
+                    <span style={{ fontWeight: 700, color: "#0A2947", fontSize: 15 }}>Rs {finalAmount.toLocaleString()}</span>
                   </div>
                 )}
               </div>
@@ -398,7 +398,7 @@ export default function DonateModal({ campaign, onClose }) {
                     />
                   </PayPalScriptProvider>
                 ) : (
-                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#FBE9E9", color: "#C62828", fontSize: 13 }}>
                     PayPal isn't configured yet — choose another payment method.
                   </div>
                 )
@@ -416,7 +416,7 @@ export default function DonateModal({ campaign, onClose }) {
                     />
                   </Elements>
                 ) : (
-                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#f7e7df", color: "#8a402a", fontSize: 13 }}>
+                  <div style={{ padding: "14px 16px", borderRadius: 11, background: "#FBE9E9", color: "#C62828", fontSize: 13 }}>
                     Card payments aren't configured yet — choose another payment method.
                   </div>
                 )
@@ -425,21 +425,21 @@ export default function DonateModal({ campaign, onClose }) {
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: submitting ? "default" : "pointer", opacity: submitting ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(97,135,100,.7)" }}
+                  style={{ width: "100%", border: "none", background: "#146C94", color: "#fff", borderRadius: 12, padding: 15, font: "600 15.5px 'Hanken Grotesk'", cursor: submitting ? "default" : "pointer", opacity: submitting ? 0.7 : 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: "0 10px 24px -10px rgba(20,108,148,.7)" }}
                 >
                   <span className={`ms ${submitting ? "animate-spin" : ""}`} style={{ fontSize: 20 }}>{submitting ? "progress_activity" : "favorite"}</span>
                   {submitting ? "Processing…" : type === "cash" ? `Donate Rs ${finalAmount.toLocaleString()}` : `Confirm ${delivery === "dropoff" ? "drop-off" : "pickup"}`}
                 </button>
               )}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, fontSize: 11.5, color: "#8a948b" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 12, fontSize: 11.5, color: "#6B7785" }}>
                 <span className="ms" style={{ fontSize: 15 }}>verified</span>Verified org · Stripe, PayPal &amp; bank deposit accepted
               </div>
             </>
           ) : (
             /* SUCCESS */
             <div style={{ textAlign: "center" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", background: donationStatus === "Pending" ? "#f4ecd6" : "#e3f0e6", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
-                <span className="ms" style={{ fontSize: 34, color: donationStatus === "Pending" ? "#9a7423" : "#2f6b41" }}>{donationStatus === "Pending" ? "hourglass_top" : "check_circle"}</span>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: donationStatus === "Pending" ? "#FFF1E3" : "#E8F3EE", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+                <span className="ms" style={{ fontSize: 34, color: donationStatus === "Pending" ? "#F28C28" : "#2E7D5B" }}>{donationStatus === "Pending" ? "hourglass_top" : "check_circle"}</span>
               </div>
               <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 24, fontWeight: 600, margin: "0 0 6px" }}>
                 {donationStatus === "Pending" && type === "cash" ? "Donation recorded — pending confirmation"
@@ -447,13 +447,13 @@ export default function DonateModal({ campaign, onClose }) {
                   : donationStatus === "Pending" && delivery === "pickup" ? "Pickup scheduled — pending confirmation"
                   : "Donation confirmed!"}
               </h2>
-              <p style={{ fontSize: 14, color: "#6b756d", margin: "0 0 22px" }}>
+              <p style={{ fontSize: 14, color: "#526273", margin: "0 0 22px" }}>
                 {donationStatus === "Pending" && type === "cash" ? "The organisation will confirm once your bank deposit is received."
                   : donationStatus === "Pending" && delivery === "dropoff" ? "Show this reference at the collection centre — the organisation will confirm once received."
                   : donationStatus === "Pending" && delivery === "pickup" ? "Our team will coordinate the pickup and confirm once received."
                   : "Your payment has been processed successfully."}
               </p>
-              <div style={{ background: "#f6f7f4", borderRadius: 14, padding: "18px 20px", textAlign: "left", marginBottom: 22 }}>
+              <div style={{ background: "#F4F7F9", borderRadius: 14, padding: "18px 20px", textAlign: "left", marginBottom: 22 }}>
                 {[
                   { label: "Receipt no.", value: receiptNo },
                   { label: "Campaign",    value: campaign?.title || campaign?.name },
@@ -464,16 +464,16 @@ export default function DonateModal({ campaign, onClose }) {
                   method === "bank" && type === "cash" ? { label: "Reference", value: depositReference } : null,
                   { label: "Status",      value: donationStatus === "Pending" ? "Pending organisation confirmation" : type === "cash" ? "Payment confirmed" : delivery === "dropoff" ? "Awaiting drop-off" : "Pickup scheduled" },
                 ].filter(Boolean).map((r) => (
-                  <div key={r.label} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #e6e9e4" }}>
-                    <span style={{ color: "#7c857d" }}>{r.label}</span>
-                    <span style={{ fontWeight: 600, color: "#27302a" }}>{r.value}</span>
+                  <div key={r.label} style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #D8E0E7" }}>
+                    <span style={{ color: "#6B7785" }}>{r.label}</span>
+                    <span style={{ fontWeight: 600, color: "#1F2937" }}>{r.value}</span>
                   </div>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                style={{ width: "100%", border: "none", background: "#618764", color: "#fff", borderRadius: 11, padding: "13px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}
+                style={{ width: "100%", border: "none", background: "#146C94", color: "#fff", borderRadius: 11, padding: "13px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}
               >
                 Done
               </button>

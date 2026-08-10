@@ -39,40 +39,40 @@ export default function VolProfile() {
     <PortalLayout title="Volunteer profile" subtitle="Your skills and availability help organisations match you to the right tasks.">
       <div style={{ maxWidth: 720 }}>
         {/* Account card */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 24, marginBottom: 18 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 24, marginBottom: 18 }}>
           {/* Avatar row */}
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 22 }}>
-            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#618764", color: "#fff", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 600, flexShrink: 0 }}>
+            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "#146C94", color: "#fff", display: "grid", placeItems: "center", fontSize: 26, fontWeight: 600, flexShrink: 0 }}>
               {initial}
             </div>
             <div>
               <div style={{ fontWeight: 600, fontSize: 17 }}>{name || "Volunteer"}</div>
-              <div style={{ fontSize: 13, color: "#7c857d" }}>Volunteer{loc ? ` · ${loc}` : ""}</div>
+              <div style={{ fontSize: 13, color: "#6B7785" }}>Volunteer{loc ? ` · ${loc}` : ""}</div>
             </div>
           </div>
 
           {/* Name + Location */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 18 }}>
             <div>
-              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Full name</label>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Full name</label>
               <input value={name} onChange={(e) => setName(e.target.value)}
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
             <div>
-              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Location</label>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Location</label>
               <input value={loc} onChange={(e) => setLoc(e.target.value)}
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 10, padding: "11px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
           </div>
 
           {/* Skills */}
-          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 8 }}>Skills</label>
+          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 8 }}>Skills</label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
             {ALL_SKILLS.map((s) => {
               const sel = skills.includes(s);
               return (
                 <button key={s} type="button" onClick={() => toggle(skills, setSkills, s)}
-                  style={{ padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #618764" : "1.5px solid #d7ded7", background: sel ? "#e6efe6" : "#fff", color: sel ? "#2f4a33" : "#5b665d", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
+                  style={{ padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #146C94" : "1.5px solid #D8E0E7", background: sel ? "#E7F1F6" : "#fff", color: sel ? "#0A2947" : "#526273", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
                   {s}
                 </button>
               );
@@ -80,13 +80,13 @@ export default function VolProfile() {
           </div>
 
           {/* Availability */}
-          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 8 }}>Availability</label>
+          <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 8 }}>Availability</label>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {ALL_AVAIL.map((a) => {
               const sel = avail.includes(a);
               return (
                 <button key={a} type="button" onClick={() => toggle(avail, setAvail, a)}
-                  style={{ padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #618764" : "1.5px solid #d7ded7", background: sel ? "#e6efe6" : "#fff", color: sel ? "#2f4a33" : "#5b665d", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
+                  style={{ padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #146C94" : "1.5px solid #D8E0E7", background: sel ? "#E7F1F6" : "#fff", color: sel ? "#0A2947" : "#526273", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
                   {a}
                 </button>
               );
@@ -95,7 +95,7 @@ export default function VolProfile() {
         </div>
 
         {/* Contact card */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 24, marginBottom: 22 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 24, marginBottom: 22 }}>
           <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: "0 0 14px" }}>Contact details</h3>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             <Input label="Email" type="email" defaultValue={user?.email || ""} readOnly />
@@ -106,7 +106,7 @@ export default function VolProfile() {
         </div>
 
         <button onClick={handleSave} disabled={saving}
-          style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 11, padding: "13px 24px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, opacity: saving ? 0.7 : 1 }}>
+          style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 11, padding: "13px 24px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, opacity: saving ? 0.7 : 1 }}>
           {saving ? <span className="ms animate-spin" style={{ fontSize: 18 }}>progress_activity</span> : <span className="ms" style={{ fontSize: 18 }}>save</span>}
           {saving ? "Saving…" : "Save profile"}
         </button>

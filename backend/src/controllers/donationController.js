@@ -4,6 +4,34 @@ import serverError from "../utils/serverError.js";
 import { createPaypalOrder as createOrderWithPaypal, capturePaypalOrder } from "../services/paypalService.js";
 import { createStripePaymentIntent, retrieveStripePaymentIntent } from "../services/stripeService.js";
 import { lkrToUsd } from "../utils/currency.js";
+import mongoose from "mongoose";
+
+const isOpenCampaign = (campaign) => ["active", "urgent"].includes(campaign.status);
+const amountMatches = (actual, expected) => Math.abs(Number(actual) - Number(expected)) < 0.01;
+
+const creditPendingDonation = async (filter, nextStatus = "Confirmed") => {
+  const session = await mongoose.startSession();
+  let donation = null;
+  try {
+    await session.withTransaction(async () => {
+      donation = await Donation.findOneAndUpdate(
+        { ...filter, status: "Pending", creditedAt: { $exists: false } },
+        { status: nextStatus, creditedAt: new Date() },
+        { new: true, session }
+      );
+      if (donation?.type === "Cash") {
+        await Campaign.updateOne(
+          { _id: donation.campaign },
+          { $inc: { raisedAmount: donation.amount, donorCount: 1 } },
+          { session }
+        );
+      }
+    });
+    return donation;
+  } finally {
+    await session.endSession();
+  }
+};
 
 // POST /api/donations  — donor only
 export const createDonation = async (req, res) => {
@@ -16,14 +44,28 @@ export const createDonation = async (req, res) => {
 
     const campaign = await Campaign.findById(campaignId);
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
+    if (!isOpenCampaign(campaign)) {
+      return res.status(400).json({ success: false, message: "This campaign is not accepting donations" });
+    }
+
+    const allowedTypes = ["Cash", "Food", "Medicine", "Clothes"];
+    if (!allowedTypes.includes(type)) {
+      return res.status(400).json({ success: false, message: "Invalid donation type" });
+    }
+
+    const bankMethods = ["bank_deposit", "online_bank_transfer"];
+    if (type === "Cash" && !bankMethods.includes(paymentMethod)) {
+      return res.status(400).json({ success: false, message: "Use the Stripe or PayPal endpoint for online payments" });
+    }
+    if (type === "Cash" && !String(depositReference || "").trim()) {
+      return res.status(400).json({ success: false, message: "A bank deposit reference is required" });
+    }
 
     // Bank deposits need the org to confirm the money actually arrived, and
     // in-kind items need the org to confirm they were actually received —
     // both start Pending. Stripe/paypal/local cash stay instantly confirmed
     // (they aren't wired to a real gateway yet, so there's nothing to await).
     const isBankDeposit = type === "Cash" && (paymentMethod === "bank_deposit" || paymentMethod === "online_bank_transfer");
-    const needsConfirmation = isBankDeposit || type !== "Cash";
-
     const donation = await Donation.create({
       donor: req.user._id,
       campaign: campaignId,
@@ -32,15 +74,9 @@ export const createDonation = async (req, res) => {
       amount: type === "Cash" ? Number(amount) : 0,
       paymentMethod: type === "Cash" ? paymentMethod : undefined,
       depositReference: isBankDeposit ? depositReference : undefined,
-      status: needsConfirmation ? "Pending" : "Confirmed",
+      status: "Pending",
       isAnonymous: !!isAnonymous,
     });
-
-    if (type === "Cash" && !isBankDeposit) {
-      await Campaign.findByIdAndUpdate(campaignId, {
-        $inc: { raisedAmount: Number(amount), donorCount: 1 },
-      });
-    }
 
     const populated = await Donation.findById(donation._id).populate("campaign", "title");
     res.status(201).json({ success: true, donation: populated });
@@ -62,10 +98,14 @@ export const createPaypalDonationOrder = async (req, res) => {
 
     const campaign = await Campaign.findById(campaignId);
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
+    if (!isOpenCampaign(campaign)) return res.status(400).json({ success: false, message: "This campaign is not accepting donations" });
 
-    const order = await createOrderWithPaypal(lkrToUsd(Number(amount)));
+    const amountUsd = lkrToUsd(Number(amount));
+    const donationId = new mongoose.Types.ObjectId();
+    const order = await createOrderWithPaypal(amountUsd, donationId.toString());
 
     await Donation.create({
+      _id: donationId,
       donor: req.user._id,
       campaign: campaignId,
       organisation: campaign.organisation,
@@ -75,6 +115,7 @@ export const createPaypalDonationOrder = async (req, res) => {
       status: "Pending",
       isAnonymous: !!isAnonymous,
       paypalOrderId: order.id,
+      providerAmountUsd: amountUsd,
     });
 
     res.status(201).json({ success: true, orderId: order.id });
@@ -96,13 +137,15 @@ export const capturePaypalDonationOrder = async (req, res) => {
       return res.status(400).json({ success: false, message: "PayPal payment was not completed" });
     }
 
-    pending.status = "Confirmed";
-    await pending.save();
-    await Campaign.findByIdAndUpdate(pending.campaign, {
-      $inc: { raisedAmount: pending.amount, donorCount: 1 },
-    });
+    const captureAmount = capture.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
+    if (!captureAmount || captureAmount.currency_code !== "USD" || !amountMatches(captureAmount.value, pending.providerAmountUsd)) {
+      return res.status(400).json({ success: false, message: "PayPal payment amount did not match the donation" });
+    }
 
-    const populated = await Donation.findById(pending._id).populate("campaign", "title");
+    const credited = await creditPendingDonation({ _id: pending._id, donor: req.user._id });
+    if (!credited) return res.status(409).json({ success: false, message: "Donation was already processed" });
+
+    const populated = await Donation.findById(credited._id).populate("campaign", "title");
     res.json({ success: true, donation: populated });
   } catch (err) {
     serverError(res, err);
@@ -122,10 +165,14 @@ export const createStripeDonationIntent = async (req, res) => {
 
     const campaign = await Campaign.findById(campaignId);
     if (!campaign) return res.status(404).json({ success: false, message: "Campaign not found" });
+    if (!isOpenCampaign(campaign)) return res.status(400).json({ success: false, message: "This campaign is not accepting donations" });
 
-    const intent = await createStripePaymentIntent(lkrToUsd(Number(amount)));
+    const amountUsd = lkrToUsd(Number(amount));
+    const donationId = new mongoose.Types.ObjectId();
+    const intent = await createStripePaymentIntent(amountUsd, { donationId: donationId.toString() });
 
     await Donation.create({
+      _id: donationId,
       donor: req.user._id,
       campaign: campaignId,
       organisation: campaign.organisation,
@@ -135,6 +182,7 @@ export const createStripeDonationIntent = async (req, res) => {
       status: "Pending",
       isAnonymous: !!isAnonymous,
       stripePaymentIntentId: intent.id,
+      providerAmountUsd: amountUsd,
     });
 
     res.status(201).json({ success: true, clientSecret: intent.client_secret });
@@ -156,13 +204,14 @@ export const confirmStripeDonationIntent = async (req, res) => {
       return res.status(400).json({ success: false, message: "Stripe payment was not completed" });
     }
 
-    pending.status = "Confirmed";
-    await pending.save();
-    await Campaign.findByIdAndUpdate(pending.campaign, {
-      $inc: { raisedAmount: pending.amount, donorCount: 1 },
-    });
+    if (intent.currency !== "usd" || !amountMatches(intent.amount_received / 100, pending.providerAmountUsd)) {
+      return res.status(400).json({ success: false, message: "Stripe payment amount did not match the donation" });
+    }
 
-    const populated = await Donation.findById(pending._id).populate("campaign", "title");
+    const credited = await creditPendingDonation({ _id: pending._id, donor: req.user._id });
+    if (!credited) return res.status(409).json({ success: false, message: "Donation was already processed" });
+
+    const populated = await Donation.findById(credited._id).populate("campaign", "title");
     res.json({ success: true, donation: populated });
   } catch (err) {
     serverError(res, err);
@@ -179,19 +228,12 @@ export const confirmDonation = async (req, res) => {
     if (!existing) return res.status(404).json({ success: false, message: "Donation not found" });
 
     const nextStatus = existing.type === "Cash" ? "Confirmed" : "Delivered";
-    const donation = await Donation.findOneAndUpdate(
-      { _id: req.params.id, organisation: req.user._id, status: "Pending" },
-      { status: nextStatus },
-      { new: true }
+    const donation = await creditPendingDonation(
+      { _id: req.params.id, organisation: req.user._id },
+      nextStatus
     );
     if (!donation) {
       return res.status(400).json({ success: false, message: "Donation is not pending confirmation" });
-    }
-
-    if (donation.type === "Cash") {
-      await Campaign.findByIdAndUpdate(donation.campaign, {
-        $inc: { raisedAmount: donation.amount, donorCount: 1 },
-      });
     }
 
     res.json({ success: true, donation });

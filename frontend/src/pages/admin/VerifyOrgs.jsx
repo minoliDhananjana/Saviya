@@ -4,8 +4,8 @@ import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import { fetchPendingRegistrations, approveRegistration } from "../../services/adminService.js";
 
 const RISK_LEVELS = {
-  organisation: { label: "Needs doc review", color: "#9a7423", bg: "#f4ecd6" },
-  volunteer:    { label: "Skills review",     color: "#2f5a6b", bg: "#e2eef2" },
+  organisation: { label: "Needs doc review", color: "#F28C28", bg: "#FFF1E3" },
+  volunteer:    { label: "Skills review",     color: "#146C94", bg: "#E7F1F6" },
 };
 
 export default function VerifyOrgs() {
@@ -24,9 +24,12 @@ export default function VerifyOrgs() {
   const handleAction = async (id, action) => {
     setActioning(id);
     try {
-      await approveRegistration(id, action);
+      const result = await approveRegistration(id, action);
       toast.success(action === "approve" ? "Approved — user can now log in" : "Registration rejected");
       setRegistrations((prev) => prev.filter((r) => r._id !== id));
+      if (action === "approve" && !result.notificationSent) {
+        toast("Approved, but SMTP email is not configured", { icon: "ℹ️" });
+      }
     } catch (err) {
       toast.error(err?.response?.data?.message || "Action failed");
     } finally {
@@ -58,9 +61,9 @@ export default function VerifyOrgs() {
             onClick={() => setFilter(t.id)}
             style={{
               padding: "9px 16px", borderRadius: 10,
-              border: filter === t.id ? "1.5px solid #618764" : "1.5px solid #d7ded7",
-              background: filter === t.id ? "#e6efe6" : "#fff",
-              color: filter === t.id ? "#2f4a33" : "#5b665d",
+              border: filter === t.id ? "1.5px solid #146C94" : "1.5px solid #D8E0E7",
+              background: filter === t.id ? "#E7F1F6" : "#fff",
+              color: filter === t.id ? "#0A2947" : "#526273",
               font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer",
             }}
           >
@@ -70,13 +73,13 @@ export default function VerifyOrgs() {
       </div>
 
       {loading && (
-        <div style={{ padding: 64, textAlign: "center", color: "#8a948b" }}>Loading registrations…</div>
+        <div style={{ padding: 64, textAlign: "center", color: "#6B7785" }}>Loading registrations…</div>
       )}
 
       {!loading && displayed.length === 0 && (
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 64, textAlign: "center", color: "#8a948b" }}>
-          <span className="ms" style={{ fontSize: 44, display: "block", marginBottom: 12, color: "#b6c9b7" }}>check_circle</span>
-          <div style={{ fontSize: 15, fontWeight: 600, color: "#46514a" }}>All caught up</div>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 64, textAlign: "center", color: "#6B7785" }}>
+          <span className="ms" style={{ fontSize: 44, display: "block", marginBottom: 12, color: "#E8F3EE" }}>check_circle</span>
+          <div style={{ fontSize: 15, fontWeight: 600, color: "#1F2937" }}>All caught up</div>
           <div style={{ fontSize: 13, marginTop: 4 }}>No pending registrations in this category</div>
         </div>
       )}
@@ -92,11 +95,11 @@ export default function VerifyOrgs() {
             return (
               <div
                 key={reg._id}
-                style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 18, alignItems: "center" }}
+                style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 20, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 18, alignItems: "center" }}
               >
                 {/* Avatar */}
-                <div style={{ width: 52, height: 52, borderRadius: 14, background: isOrg ? "#eef2fb" : "#faeeda", display: "grid", placeItems: "center" }}>
-                  <span className="ms" style={{ fontSize: 26, color: isOrg ? "#3455a4" : "#8a5c00" }}>
+                <div style={{ width: 52, height: 52, borderRadius: 14, background: isOrg ? "#E7F1F6" : "#FFF1E3", display: "grid", placeItems: "center" }}>
+                  <span className="ms" style={{ fontSize: 26, color: isOrg ? "#146C94" : "#F28C28" }}>
                     {isOrg ? "corporate_fare" : "diversity_3"}
                   </span>
                 </div>
@@ -110,12 +113,12 @@ export default function VerifyOrgs() {
                     <span style={{ fontSize: 11, fontWeight: 600, color: risk.color, background: risk.bg, padding: "3px 9px", borderRadius: 99 }}>
                       {isOrg ? "Organisation" : "Volunteer"}
                     </span>
-                    <span style={{ fontSize: 11, color: "#9aa39b" }}>
+                    <span style={{ fontSize: 11, color: "#6B7785" }}>
                       {ago < 1 ? "Registered just now" : ago < 24 ? `${ago}h ago` : `${Math.round(ago / 24)}d ago`}
                     </span>
                   </div>
 
-                  <div style={{ display: "flex", gap: 20, fontSize: 13, color: "#6b756d", flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: 20, fontSize: 13, color: "#526273", flexWrap: "wrap" }}>
                     <span style={{ display: "flex", alignItems: "center", gap: 5 }}>
                       <span className="ms" style={{ fontSize: 15 }}>mail</span>{reg.email}
                     </span>
@@ -149,14 +152,14 @@ export default function VerifyOrgs() {
                   <button
                     onClick={() => handleAction(reg._id, "reject")}
                     disabled={busying}
-                    style={{ border: "1px solid #e0c4b6", background: "#fff", borderRadius: 9, padding: "9px 14px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", color: "#a8482a", opacity: busying ? 0.5 : 1 }}
+                    style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "9px 14px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", color: "#C62828", opacity: busying ? 0.5 : 1 }}
                   >
                     Reject
                   </button>
                   <button
                     onClick={() => handleAction(reg._id, "approve")}
                     disabled={busying}
-                    style={{ border: "none", background: busying ? "#7fa07f" : "#618764", color: "#fff", borderRadius: 9, padding: "9px 18px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}
+                    style={{ border: "none", background: busying ? "#5B825E" : "#146C94", color: "#fff", borderRadius: 9, padding: "9px 18px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}
                   >
                     {busying
                       ? <><span className="ms animate-spin" style={{ fontSize: 15 }}>progress_activity</span>Processing</>

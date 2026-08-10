@@ -1,4 +1,6 @@
 import Task from "../model/Task.js";
+import User from "../model/User.js";
+import Campaign from "../model/Campaign.js";
 import serverError from "../utils/serverError.js";
 
 // GET /api/tasks/vol/mine  — volunteer only
@@ -31,6 +33,29 @@ export const getOrgTasks = async (req, res) => {
 export const createTask = async (req, res) => {
   try {
     const { title, skill, location, scheduledTime, notes, campaignId, volunteerId } = req.body;
+    if (!title?.trim()) {
+      return res.status(400).json({ success: false, message: "Task title is required" });
+    }
+    if (!volunteerId) {
+      return res.status(400).json({ success: false, message: "Select a volunteer" });
+    }
+    if (volunteerId) {
+      const volunteer = await User.exists({
+        _id: volunteerId,
+        role: "volunteer",
+        isActive: true,
+        verificationStatus: "approved",
+      });
+      if (!volunteer) {
+        return res.status(400).json({ success: false, message: "Selected volunteer is not active and approved" });
+      }
+    }
+    if (campaignId) {
+      const campaign = await Campaign.exists({ _id: campaignId, organisation: req.user._id });
+      if (!campaign) {
+        return res.status(400).json({ success: false, message: "Campaign does not belong to your organisation" });
+      }
+    }
     const task = await Task.create({
       title, skill, location, scheduledTime, notes,
       campaign: campaignId || undefined,

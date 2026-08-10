@@ -14,6 +14,8 @@ const formatUser = (user) => ({
   orgName: user.orgName,
   registrationNo: user.registrationNo,
   district: user.district,
+  skills: user.skills,
+  availability: user.availability,
   bankDetails: user.bankDetails,
   location: user.location,
 });
@@ -56,6 +58,7 @@ export const register = async (req, res) => {
         orgName: req.body.orgName,
         registrationNo: req.body.registrationNo,
         contactPerson: req.body.contactPerson,
+        documents: Array.isArray(req.body.documents) ? req.body.documents.slice(0, 5) : [],
         verificationStatus: "pending",
         isVerified: false,
       };
@@ -101,10 +104,9 @@ export const register = async (req, res) => {
       });
     }
 
-    const token = generateToken(res, user._id);
+    generateToken(res, user._id);
     res.status(201).json({
       success: true,
-      token,
       user: formatUser(user),
     });
   } catch (error) {
@@ -152,11 +154,15 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = generateToken(res, user._id);
+    generateToken(res, user._id);
 
     res.json({
       success: true,
-      token,
+      message: user.role === "organisation"
+        ? "Your organisation has been approved. Welcome to Saviya!"
+        : user.role === "volunteer"
+          ? "Your volunteer account has been approved. Welcome to Saviya!"
+          : "Welcome back!",
       user: formatUser(user),
     });
   } catch (error) {
@@ -170,6 +176,9 @@ export const login = async (req, res) => {
 export const logout = (req, res) => {
   res.cookie("jwt", "", {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
     expires: new Date(0),
   });
   res.json({ success: true, message: "Logged out successfully" });

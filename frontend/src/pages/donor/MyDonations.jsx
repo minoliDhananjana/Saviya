@@ -7,10 +7,10 @@ import { fetchMyDonations } from "../../services/donationService.js";
 
 const statusStyle = (s) =>
   s === "Delivered"
-    ? { sf: "#2f5a6b", sb: "#e2eef2" }
+    ? { sf: "#146C94", sb: "#E7F1F6" }
     : s === "Confirmed"
-    ? { sf: "#2f6b41", sb: "#e3f0e6" }
-    : { sf: "#9a7423", sb: "#f4ecd6" };
+    ? { sf: "#2E7D5B", sb: "#E8F3EE" }
+    : { sf: "#F28C28", sb: "#FFF1E3" };
 
 export default function MyDonations() {
   const { user } = useAuth();
@@ -89,33 +89,33 @@ export default function MyDonations() {
           { value: String(donations?.length ?? "—"),    label: "Total donations" },
           { value: String(campaigns),                   label: "Campaigns supported" },
         ].map((s) => (
-          <div key={s.label} style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20 }}>
+          <div key={s.label} style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 20 }}>
             <div style={{ fontFamily: "'Newsreader',serif", fontSize: 27, fontWeight: 600 }}>{s.value}</div>
-            <div style={{ fontSize: 13, color: "#7c857d", marginTop: 4 }}>{s.label}</div>
+            <div style={{ fontSize: 13, color: "#6B7785", marginTop: 4 }}>{s.label}</div>
           </div>
         ))}
       </div>
 
-      {loading && <div style={{ padding: 48, textAlign: "center", color: "#8a948b" }}>Loading donations…</div>}
-      {error   && <div style={{ padding: 16, color: "#a8482a" }}>{error}</div>}
+      {loading && <div style={{ padding: 48, textAlign: "center", color: "#6B7785" }}>Loading donations…</div>}
+      {error   && <div style={{ padding: 16, color: "#C62828" }}>{error}</div>}
 
       {!loading && !error && (
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr auto", gap: 14, padding: "14px 22px", background: "#f6f7f4", borderBottom: "1px solid #e6e9e4", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "#8a948b" }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, overflow: "hidden" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr auto", gap: 14, padding: "14px 22px", background: "#F4F7F9", borderBottom: "1px solid #D8E0E7", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "#6B7785" }}>
             <div>Campaign</div><div>Date · Type</div><div>Amount</div><div>Status</div><div>Receipt</div>
           </div>
           {(donations || []).length === 0 && (
-            <div style={{ padding: 40, textAlign: "center", color: "#8a948b" }}>No donations yet. Browse campaigns to make your first gift!</div>
+            <div style={{ padding: 40, textAlign: "center", color: "#6B7785" }}>No donations yet. Browse campaigns to make your first gift!</div>
           )}
           {(donations || []).map((d) => {
             const { sf, sb } = statusStyle(d.status);
             return (
-              <div key={d._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr auto", gap: 14, padding: "16px 22px", borderBottom: "1px solid #eef1ec", alignItems: "center" }}>
+              <div key={d._id} style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr auto", gap: 14, padding: "16px 22px", borderBottom: "1px solid #F4F7F9", alignItems: "center" }}>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 14 }}>{d.campaign?.title || "Campaign"}</div>
-                  <div style={{ fontSize: 12, color: "#9aa39b" }}>{d.campaign?.district || ""}</div>
+                  <div style={{ fontSize: 12, color: "#6B7785" }}>{d.campaign?.district || ""}</div>
                 </div>
-                <div style={{ fontSize: 13, color: "#5b665d" }}>
+                <div style={{ fontSize: 13, color: "#526273" }}>
                   {new Date(d.createdAt).toLocaleDateString("en-LK")}<br />{d.type}
                 </div>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>
@@ -125,7 +125,7 @@ export default function MyDonations() {
                   <span style={{ fontSize: 11.5, fontWeight: 600, color: sf, background: sb, padding: "4px 10px", borderRadius: 999 }}>{d.status}</span>
                 </div>
                 <button onClick={() => downloadPDF(d)}
-                  style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "8px 12px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, color: "#27302a" }}>
+                  style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "8px 12px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, color: "#1F2937" }}>
                   <span className="ms" style={{ fontSize: 16 }}>download</span>PDF
                 </button>
               </div>

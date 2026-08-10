@@ -1,6 +1,23 @@
 import User from "../model/User.js";
 import serverError from "../utils/serverError.js";
 
+// GET /api/organisations/volunteers — approved volunteers visible to organisations
+export const getApprovedVolunteers = async (req, res) => {
+  try {
+    const volunteers = await User.find({
+      role: "volunteer",
+      verificationStatus: "approved",
+      isActive: true,
+    })
+      .select("name district skills availability avatar")
+      .sort({ name: 1 });
+
+    res.json({ success: true, volunteers });
+  } catch (err) {
+    serverError(res, err);
+  }
+};
+
 // PATCH /api/organisations/bank-details — org only
 export const updateBankDetails = async (req, res) => {
   try {

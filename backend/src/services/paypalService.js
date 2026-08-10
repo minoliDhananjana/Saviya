@@ -19,7 +19,7 @@ async function getAccessToken() {
   return data.access_token;
 }
 
-export async function createPaypalOrder(amountUsd) {
+export async function createPaypalOrder(amountUsd, customId) {
   const accessToken = await getAccessToken();
   const res = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
     method: "POST",
@@ -29,7 +29,10 @@ export async function createPaypalOrder(amountUsd) {
     },
     body: JSON.stringify({
       intent: "CAPTURE",
-      purchase_units: [{ amount: { currency_code: "USD", value: amountUsd.toFixed(2) } }],
+      purchase_units: [{
+        custom_id: customId,
+        amount: { currency_code: "USD", value: amountUsd.toFixed(2) },
+      }],
     }),
   });
   if (!res.ok) throw new Error("Failed to create PayPal order");

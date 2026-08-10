@@ -53,64 +53,64 @@ export default function CreateCampaign() {
     <PortalLayout title="Create a campaign" subtitle="Submitted campaigns go live after admin approval.">
       <div style={{ maxWidth: 760 }}>
         <button onClick={() => navigate("/app/org/campaigns")}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#618764", fontSize: 13.5, fontWeight: 600, cursor: "pointer", background: "none", border: "none", marginBottom: 20, padding: 0 }}>
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#146C94", fontSize: 13.5, fontWeight: 600, cursor: "pointer", background: "none", border: "none", marginBottom: 20, padding: 0 }}>
           <span className="ms" style={{ fontSize: 18 }}>arrow_back</span>Back to campaigns
         </button>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 24, display: "flex", flexDirection: "column", gap: 16 }}>
 
             {/* Campaign name */}
             <div>
-              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Disaster / campaign name</label>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Disaster / campaign name</label>
               <input {...register("name", { required: true })} placeholder="e.g. Mannar Storm Surge Relief"
-                style={{ width: "100%", border: `1px solid ${errors.name ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: `1px solid ${errors.name ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
 
             {/* Location + type */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Specific location</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Specific location</label>
                 <input {...register("location", { required: true })} placeholder="e.g. Kelani River Basin"
-                  style={{ width: "100%", border: `1px solid ${errors.location ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                  style={{ width: "100%", border: `1px solid ${errors.location ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
               </div>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>District</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>District</label>
                 <select {...register("district", { required: true })}
-                  style={{ width: "100%", border: `1px solid ${errors.district ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
+                  style={{ width: "100%", border: `1px solid ${errors.district ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
                   <option value="">Select district…</option>
                   {SL_DISTRICTS.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Disaster type</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Disaster type</label>
                 <select {...register("type", { required: true })}
-                  style={{ width: "100%", border: `1px solid ${errors.type ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
+                  style={{ width: "100%", border: `1px solid ${errors.type ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
                   <option value="">Select type…</option>
                   {DISASTER_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Target amount (LKR)</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Target amount (LKR)</label>
                 <input {...register("target", { required: true })} type="number" placeholder="3000000"
-                  style={{ width: "100%", border: `1px solid ${errors.target ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                  style={{ width: "100%", border: `1px solid ${errors.target ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
               </div>
               <div>
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Deadline</label>
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Deadline</label>
                 <input {...register("deadline", { required: true })} type="date"
-                  style={{ width: "100%", border: `1px solid ${errors.deadline ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                  style={{ width: "100%", border: `1px solid ${errors.deadline ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
               </div>
             </div>
 
             {/* Types of need */}
             <div>
-              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 8 }}>Types of need</label>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 8 }}>Types of need</label>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {NEED_TYPES.map((n) => {
                   const sel = needs.includes(n.key);
                   return (
                     <button key={n.key} type="button" onClick={() => toggleNeed(n.key)}
-                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #618764" : "1.5px solid #d7ded7", background: sel ? "#e6efe6" : "#fff", color: sel ? "#2f4a33" : "#5b665d", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
+                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 999, border: sel ? "1.5px solid #146C94" : "1.5px solid #D8E0E7", background: sel ? "#E7F1F6" : "#fff", color: sel ? "#0A2947" : "#526273", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
                       <span className="ms" style={{ fontSize: 15 }}>{n.icon}</span>{n.label}
                     </button>
                   );
@@ -120,13 +120,13 @@ export default function CreateCampaign() {
 
             {/* Description */}
             <div>
-              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 6 }}>Description</label>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "#526273", display: "block", marginBottom: 6 }}>Description</label>
               <textarea {...register("description", { required: true })} placeholder="Describe the disaster and how funds will be used…"
-                style={{ width: "100%", border: `1px solid ${errors.description ? "#e05c3a" : "#d7ded7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", height: 90, resize: "none", outline: "none" }} />
+                style={{ width: "100%", border: `1px solid ${errors.description ? "#C62828" : "#D8E0E7"}`, borderRadius: 10, padding: "12px 13px", font: "400 14px 'Hanken Grotesk'", boxSizing: "border-box", height: 90, resize: "none", outline: "none" }} />
             </div>
 
             {/* Upload dropzone */}
-            <label style={{ border: "1.5px dashed #cdd5cd", borderRadius: 12, padding: 22, textAlign: "center", color: "#9aa39b", cursor: "pointer", display: "block" }}>
+            <label style={{ border: "1.5px dashed #D8E0E7", borderRadius: 12, padding: 22, textAlign: "center", color: "#6B7785", cursor: "pointer", display: "block" }}>
               <span className="ms" style={{ fontSize: 28, display: "block" }}>add_photo_alternate</span>
               <div style={{ fontSize: 13, marginTop: 6 }}>{fileName ? `Selected: ${fileName}` : "Upload supporting documents & cover photo"}</div>
               <input type="file" accept="image/*,.pdf" style={{ display: "none" }} onChange={(e) => setFileName(e.target.files?.[0]?.name || null)} />
@@ -135,12 +135,12 @@ export default function CreateCampaign() {
             {/* Submit / Cancel */}
             <div style={{ display: "flex", gap: 10 }}>
               <button type="submit" disabled={submitting}
-                style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 11, padding: "13px 24px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, opacity: submitting ? 0.7 : 1 }}>
+                style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 11, padding: "13px 24px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, opacity: submitting ? 0.7 : 1 }}>
                 {submitting ? <span className="ms animate-spin" style={{ fontSize: 18 }}>progress_activity</span> : <span className="ms" style={{ fontSize: 18 }}>send</span>}
                 {submitting ? "Submitting…" : "Submit for approval"}
               </button>
               <button type="button" onClick={() => navigate("/app/org/campaigns")}
-                style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 11, padding: "13px 22px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
+                style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 11, padding: "13px 22px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
                 Cancel
               </button>
             </div>

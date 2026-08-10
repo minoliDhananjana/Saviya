@@ -18,7 +18,7 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: 6,
+      minlength: 12,
       select: false,
     },
     role: {
@@ -45,9 +45,21 @@ const userSchema = new mongoose.Schema(
     },
 
     // --- Organisation fields ---
-    orgName: { type: String, trim: true },
-    registrationNo: { type: String, trim: true },
-    contactPerson: { type: String, trim: true },
+    orgName: {
+      type: String,
+      trim: true,
+      required() { return this.role === "organisation"; },
+    },
+    registrationNo: {
+      type: String,
+      trim: true,
+      required() { return this.role === "organisation"; },
+    },
+    contactPerson: {
+      type: String,
+      trim: true,
+      required() { return this.role === "organisation"; },
+    },
     documents: [{ type: String }],
     isVerified: { type: Boolean, default: false },
     verificationStatus: {
@@ -86,6 +98,10 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ location: "2dsphere" });
+userSchema.index(
+  { registrationNo: 1 },
+  { unique: true, partialFilterExpression: { role: "organisation", registrationNo: { $type: "string" } } }
+);
 
 // Hash password before save
 userSchema.pre("save", async function () {

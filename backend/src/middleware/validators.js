@@ -15,9 +15,39 @@ export const validateLogin = [
 ];
 
 export const validateRegister = [
-  body("email").isString().trim().notEmpty().withMessage("Email is required").isEmail().withMessage("Enter a valid email"),
-  body("password").isString().isLength({ min: 6 }).withMessage("Password must be at least 6 characters"),
+  body("email").isString().trim().normalizeEmail().notEmpty().withMessage("Email is required").isEmail().withMessage("Enter a valid email"),
+  body("password").isString().isLength({ min: 12 }).withMessage("Password must be at least 12 characters"),
   body("role").isString().isIn(["donor", "organisation", "volunteer"]).withMessage("Invalid role"),
+  body("name").custom((value, { req }) => {
+    if (req.body.role !== "organisation" && (!value || !String(value).trim())) {
+      throw new Error("Name is required");
+    }
+    return true;
+  }),
+  body("orgName").custom((value, { req }) => {
+    if (req.body.role === "organisation" && (!value || !String(value).trim())) {
+      throw new Error("Organisation name is required");
+    }
+    return true;
+  }),
+  body("registrationNo").custom((value, { req }) => {
+    if (req.body.role === "organisation" && (!value || !String(value).trim())) {
+      throw new Error("Registration number is required");
+    }
+    return true;
+  }),
+  body("contactPerson").custom((value, { req }) => {
+    if (req.body.role === "organisation" && (!value || !String(value).trim())) {
+      throw new Error("Contact person is required");
+    }
+    return true;
+  }),
+  body("district").custom((value, { req }) => {
+    if (req.body.role === "volunteer" && (!value || !String(value).trim())) {
+      throw new Error("District is required for volunteers");
+    }
+    return true;
+  }),
   handleValidation,
 ];
 
@@ -28,6 +58,6 @@ export const validateForgotPassword = [
 
 export const validateResetPassword = [
   body("token").isString().notEmpty().withMessage("Token is required"),
-  body("password").isString().isLength({ min: 6 }).withMessage("Password must be at least 6 characters"),
+  body("password").isString().isLength({ min: 12 }).withMessage("Password must be at least 12 characters"),
   handleValidation,
 ];

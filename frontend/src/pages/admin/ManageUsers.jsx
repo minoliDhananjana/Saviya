@@ -6,11 +6,11 @@ import { fetchAllUsers, toggleUserActive } from "../../services/adminService.js"
 const ROLE_LABELS = { donor: "Donor", organisation: "Organisation", volunteer: "Volunteer" };
 
 function statusStyle(user) {
-  if (!user.isActive)                              return { label: "Suspended",  sf: "#a8482a", sb: "#f7e7df" };
-  if (user.verificationStatus === "pending")       return { label: "Pending",    sf: "#9a7423", sb: "#f4ecd6" };
-  if (user.verificationStatus === "rejected")      return { label: "Rejected",   sf: "#a8482a", sb: "#f7e7df" };
-  if (user.role === "organisation" && user.isVerified) return { label: "Verified",   sf: "#2f5a6b", sb: "#e2eef2" };
-  return                                                  { label: "Active",     sf: "#2f6b41", sb: "#e3f0e6" };
+  if (!user.isActive)                              return { label: "Suspended",  sf: "#C62828", sb: "#FBE9E9" };
+  if (user.verificationStatus === "pending")       return { label: "Pending",    sf: "#F28C28", sb: "#FFF1E3" };
+  if (user.verificationStatus === "rejected")      return { label: "Rejected",   sf: "#C62828", sb: "#FBE9E9" };
+  if (user.role === "organisation" && user.isVerified) return { label: "Verified",   sf: "#146C94", sb: "#E7F1F6" };
+  return                                                  { label: "Active",     sf: "#2E7D5B", sb: "#E8F3EE" };
 }
 
 export default function ManageUsers() {
@@ -63,14 +63,14 @@ export default function ManageUsers() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name or email…"
-          style={{ flex: 1, minWidth: 220, border: "1px solid #d7ded7", borderRadius: 10, padding: "10px 14px", font: "400 14px 'Hanken Grotesk'", outline: "none" }}
+          style={{ flex: 1, minWidth: 220, border: "1px solid #D8E0E7", borderRadius: 10, padding: "10px 14px", font: "400 14px 'Hanken Grotesk'", outline: "none" }}
         />
         <div style={{ display: "flex", gap: 8 }}>
           {["all", "donor", "organisation", "volunteer"].map((r) => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
-              style={{ padding: "9px 14px", borderRadius: 9, border: roleFilter === r ? "1.5px solid #618764" : "1.5px solid #d7ded7", background: roleFilter === r ? "#e6efe6" : "#fff", color: roleFilter === r ? "#2f4a33" : "#5b665d", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}
+              style={{ padding: "9px 14px", borderRadius: 9, border: roleFilter === r ? "1.5px solid #146C94" : "1.5px solid #D8E0E7", background: roleFilter === r ? "#E7F1F6" : "#fff", color: roleFilter === r ? "#0A2947" : "#526273", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}
             >
               {r === "all" ? `All (${counts.all})` : `${ROLE_LABELS[r]} (${counts[r]})`}
             </button>
@@ -78,18 +78,18 @@ export default function ManageUsers() {
         </div>
       </div>
 
-      <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, overflow: "hidden" }}>
+      <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, overflow: "hidden" }}>
         {/* Header */}
-        <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr auto", gap: 14, padding: "13px 22px", background: "#f6f7f4", borderBottom: "1px solid #e6e9e4", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "#8a948b" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr auto", gap: 14, padding: "13px 22px", background: "#F4F7F9", borderBottom: "1px solid #D8E0E7", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "#6B7785" }}>
           <div>Name</div><div>Role</div><div>Email</div><div>Status</div><div />
         </div>
 
         {loading && (
-          <div style={{ padding: 40, textAlign: "center", color: "#8a948b" }}>Loading users…</div>
+          <div style={{ padding: 40, textAlign: "center", color: "#6B7785" }}>Loading users…</div>
         )}
 
         {!loading && filtered.length === 0 && (
-          <div style={{ padding: 32, textAlign: "center", color: "#9aa39b", fontSize: 14 }}>No users match your filter.</div>
+          <div style={{ padding: 32, textAlign: "center", color: "#6B7785", fontSize: 14 }}>No users match your filter.</div>
         )}
 
         {!loading && filtered.map((u) => {
@@ -100,23 +100,23 @@ export default function ManageUsers() {
           return (
             <div
               key={u._id}
-              style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr auto", gap: 14, padding: "14px 22px", borderBottom: "1px solid #eef1ec", alignItems: "center" }}
+              style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1.6fr 1fr auto", gap: 14, padding: "14px 22px", borderBottom: "1px solid #F4F7F9", alignItems: "center" }}
             >
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#eef1ec", color: "#2f4a33", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: "#F4F7F9", color: "#0A2947", display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13, flexShrink: 0 }}>
                   {displayName?.[0]?.toUpperCase() || "?"}
                 </div>
                 <span style={{ fontWeight: 600, fontSize: 13.5 }}>{displayName}</span>
               </div>
-              <div style={{ fontSize: 13, color: "#5b665d" }}>{ROLE_LABELS[u.role] || u.role}</div>
-              <div style={{ fontSize: 13, color: "#5b665d", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.email}</div>
+              <div style={{ fontSize: 13, color: "#526273" }}>{ROLE_LABELS[u.role] || u.role}</div>
+              <div style={{ fontSize: 13, color: "#526273", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.email}</div>
               <div>
                 <span style={{ fontSize: 11.5, fontWeight: 600, color: sf, background: sb, padding: "4px 10px", borderRadius: 999 }}>{label}</span>
               </div>
               <button
                 onClick={() => handleToggle(u._id)}
                 disabled={isBusy}
-                style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#27302a", whiteSpace: "nowrap", opacity: isBusy ? 0.5 : 1, display: "flex", alignItems: "center", gap: 5 }}
+                style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#1F2937", whiteSpace: "nowrap", opacity: isBusy ? 0.5 : 1, display: "flex", alignItems: "center", gap: 5 }}
               >
                 {isBusy
                   ? <span className="ms animate-spin" style={{ fontSize: 14 }}>progress_activity</span>

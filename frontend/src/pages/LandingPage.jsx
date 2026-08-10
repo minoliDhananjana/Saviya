@@ -16,7 +16,7 @@ const CAMPAIGNS = [
   {
     id: 1, type: "Flood",     typeIcon: "flood",
     headerImage: sarvodaya,
-    urgLabel: "Critical", urgFg: "#a8482a", urgBg: "#f7e7df",
+    urgLabel: "Critical", urgFg: "#C62828", urgBg: "#FBE9E9",
     loc: "Kelani River Basin, Western Province",
     name: "Kelani River Flood Relief",
     org: "Sarvodaya", raised: 4200000, target: 6000000, donors: 1840, days: 12,
@@ -24,8 +24,8 @@ const CAMPAIGNS = [
   {
     id: 2, type: "Landslide", typeIcon: "landslide",
     headerImage: redcross,
-    tint: "linear-gradient(135deg,#6f6147,#a89377)",
-    urgLabel: "Critical", urgFg: "#a8482a", urgBg: "#f7e7df",
+    tint: "linear-gradient(135deg,#5B825E,#2E7D5B)",
+    urgLabel: "Critical", urgFg: "#C62828", urgBg: "#FBE9E9",
     loc: "Ratnapura District, Sabaragamuwa",
     name: "Ratnapura Landslide Emergency",
     org: "Red Cross Sri Lanka", raised: 2800000, target: 5000000, donors: 942, days: 8,
@@ -33,35 +33,35 @@ const CAMPAIGNS = [
   {
     id: 3, type: "Cyclone",   typeIcon: "cyclone",
     headerImage: careinter,
-    tint: "linear-gradient(135deg,#4d5a72,#8893ad)",
-    urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
+    tint: "linear-gradient(135deg,#0A2947,#146C94)",
+    urgLabel: "High",     urgFg: "#F28C28", urgBg: "#FFF1E3",
     loc: "Jaffna Peninsula, Northern Province",
     name: "Northern Cyclone Shelter Fund",
     org: "CARE International", raised: 3600000, target: 8000000, donors: 1205, days: 21,
   },
   {
     id: 4, type: "Flood",     typeIcon: "flood",
-    tint: "linear-gradient(135deg,#39606b,#6c9aa0)",
+    tint: "linear-gradient(135deg,#0A2947,#146C94)",
     headerImage: mataraPhoto,
-    urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
+    urgLabel: "High",     urgFg: "#F28C28", urgBg: "#FFF1E3",
     loc: "Matara District, Southern Province",
     name: "Matara Flood Recovery",
     org: "Save the Children LK", raised: 1100000, target: 3000000, donors: 411, days: 18,
   },
   {
     id: 5, type: "Drought",   typeIcon: "water_drop",
-    tint: "linear-gradient(135deg,#8a7c4d,#bfae77)",
+    tint: "linear-gradient(135deg,#F28C28,#F28C28)",
     headerImage: mannarPhoto,
-    urgLabel: "High",     urgFg: "#9a7423", urgBg: "#f4ecd6",
+    urgLabel: "High",     urgFg: "#F28C28", urgBg: "#FFF1E3",
     loc: "Mannar District, Northern Province",
     name: "Mannar Drought Relief",
     org: "World Vision Lanka", raised: 890000, target: 2500000, donors: 319, days: 30,
   },
   {
     id: 6, type: "Landslide", typeIcon: "landslide",
-    tint: "linear-gradient(135deg,#6f6147,#a89377)",
+    tint: "linear-gradient(135deg,#5B825E,#2E7D5B)",
     headerImage: Badulla,
-    urgLabel: "Stable",   urgFg: "#2f6b41", urgBg: "#e3f0e6",
+    urgLabel: "Stable",   urgFg: "#2E7D5B", urgBg: "#E8F3EE",
     loc: "Badulla District, Uva Province",
     name: "Badulla Hill Recovery",
     org: "Sarvodaya", raised: 2200000, target: 2500000, donors: 780, days: 45,
@@ -75,11 +75,11 @@ const STEPS = [
 ];
 
 const GALLERY = [
-  { colSpan: 2, rowSpan: 2, tint: "linear-gradient(135deg,#39606b,#6c9aa0)", tag: "Flood Relief", icon: "flood", loc: "Kelani, Western", caption: "Distributing emergency food packs to displaced families", image: mataraPhoto },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#6f6147,#a89377)", tag: "Landslide", icon: "landslide", loc: "Ratnapura", caption: "Rescue teams clearing debris", image: redcross },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#2f4a33,#618764)", tag: "Medical", icon: "medication", loc: "Jaffna, Northern", caption: "Mobile medical camp in session", image: careinter },
-  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#4d5a72,#8893ad)", tag: "Shelter", icon: "home", loc: "Galle, Southern", caption: "Temporary shelters erected", image: Badulla },
-  { colSpan: 2, rowSpan: 1, tint: "linear-gradient(135deg,#8a7c4d,#bfae77)", tag: "Drought Aid", icon: "water_drop", loc: "Mannar, Northern", caption: "Clean water delivery to remote villages", image: mannarPhoto },
+  { colSpan: 2, rowSpan: 2, tint: "linear-gradient(135deg,#0A2947,#146C94)", tag: "Flood Relief", icon: "flood", loc: "Kelani, Western", caption: "Distributing emergency food packs to displaced families", image: mataraPhoto },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#5B825E,#2E7D5B)", tag: "Landslide", icon: "landslide", loc: "Ratnapura", caption: "Rescue teams clearing debris", image: redcross },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#0A2947,#146C94)", tag: "Medical", icon: "medication", loc: "Jaffna, Northern", caption: "Mobile medical camp in session", image: careinter },
+  { colSpan: 1, rowSpan: 1, tint: "linear-gradient(135deg,#0A2947,#146C94)", tag: "Shelter", icon: "home", loc: "Galle, Southern", caption: "Temporary shelters erected", image: Badulla },
+  { colSpan: 2, rowSpan: 1, tint: "linear-gradient(135deg,#F28C28,#F28C28)", tag: "Drought Aid", icon: "water_drop", loc: "Mannar, Northern", caption: "Clean water delivery to remote villages", image: mannarPhoto },
 ];
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
@@ -88,12 +88,12 @@ const SRI_LANKA_CENTER = { lat: 7.8731, lng: 80.7718 };
 // Real Sri Lankan locations for the active disaster zones shown above —
 // hand-placed since this is illustrative marketing content, not live data.
 const DISASTER_ZONES = [
-  { name: "Kelani River Flood Relief",     pos: { lat: 6.9553, lng: 79.9217 }, severity: "Critical", color: "#a8482a" },
-  { name: "Ratnapura Landslide Emergency", pos: { lat: 6.6828, lng: 80.4128 }, severity: "Critical", color: "#a8482a" },
-  { name: "Northern Cyclone Shelter Fund", pos: { lat: 9.6615, lng: 80.0255 }, severity: "High",     color: "#9a7423" },
-  { name: "Matara Flood Recovery",         pos: { lat: 5.9549, lng: 80.5550 }, severity: "High",     color: "#9a7423" },
-  { name: "Mannar Drought Relief",         pos: { lat: 8.9810, lng: 79.9044 }, severity: "High",     color: "#9a7423" },
-  { name: "Badulla Hill Recovery",         pos: { lat: 6.9934, lng: 81.0550 }, severity: "Stable",   color: "#46714b" },
+  { name: "Kelani River Flood Relief",     pos: { lat: 6.9553, lng: 79.9217 }, severity: "Critical", color: "#C62828" },
+  { name: "Ratnapura Landslide Emergency", pos: { lat: 6.6828, lng: 80.4128 }, severity: "Critical", color: "#C62828" },
+  { name: "Northern Cyclone Shelter Fund", pos: { lat: 9.6615, lng: 80.0255 }, severity: "High",     color: "#F28C28" },
+  { name: "Matara Flood Recovery",         pos: { lat: 5.9549, lng: 80.5550 }, severity: "High",     color: "#F28C28" },
+  { name: "Mannar Drought Relief",         pos: { lat: 8.9810, lng: 79.9044 }, severity: "High",     color: "#F28C28" },
+  { name: "Badulla Hill Recovery",         pos: { lat: 6.9934, lng: 81.0550 }, severity: "Stable",   color: "#2E7D5B" },
 ];
 
 // Real HQ locations of relief organisations active on the platform.
@@ -113,7 +113,7 @@ function CampaignCard({ c }) {
   const navigate = useNavigate();
   const pct = Math.round((c.raised / c.target) * 100);
   return (
-    <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(31,38,34,.04)", display: "flex", flexDirection: "column" }}>
+    <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 18, overflow: "hidden", boxShadow: "0 1px 2px rgba(31,41,55,.04)", display: "flex", flexDirection: "column" }}>
       {/* Tint header */}
       <div style={{
         height: 150,
@@ -123,7 +123,7 @@ function CampaignCard({ c }) {
           : { background: c.tint }),
       }}>
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 100%)" }} />
-        <div style={{ position: "absolute", top: 13, left: 13, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.92)", padding: "5px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600, color: "#2f4a33" }}>
+        <div style={{ position: "absolute", top: 13, left: 13, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.92)", padding: "5px 11px", borderRadius: 999, fontSize: 12, fontWeight: 600, color: "#0A2947" }}>
           <span className="ms" style={{ fontSize: 15 }}>{c.typeIcon}</span>{c.type}
         </div>
         <div style={{ position: "absolute", top: 13, right: 13, fontSize: 11.5, fontWeight: 600, color: c.urgFg, background: c.urgBg, padding: "5px 10px", borderRadius: 999 }}>
@@ -137,22 +137,22 @@ function CampaignCard({ c }) {
       {/* Body */}
       <div style={{ padding: "17px 18px 19px", display: "flex", flexDirection: "column", flex: 1 }}>
         <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600, margin: "0 0 5px", lineHeight: 1.2 }}>{c.name}</h3>
-        <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, color: "#7c857d", marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 13, color: "#6B7785", marginBottom: 14 }}>
           {c.orgImage && <img src={c.orgImage} alt={c.org} style={{ width: 20, height: 20, borderRadius: "50%", objectFit: "cover" }} />}
           by {c.org}
         </div>
 
         {/* Progress */}
-        <div style={{ height: 8, background: "#eef1ec", borderRadius: 6, overflow: "hidden", marginTop: "auto" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: "#618764", borderRadius: 6 }} />
+        <div style={{ height: 8, background: "#F4F7F9", borderRadius: 6, overflow: "hidden", marginTop: "auto" }}>
+          <div style={{ width: `${pct}%`, height: "100%", background: "#146C94", borderRadius: 6 }} />
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginTop: 9, fontSize: 13 }}>
-          <span style={{ fontWeight: 600, color: "#2f4a33" }}>{fmt(c.raised)}</span>
-          <span style={{ color: "#7c857d" }}>{pct}% of {fmt(c.target)}</span>
+          <span style={{ fontWeight: 600, color: "#0A2947" }}>{fmt(c.raised)}</span>
+          <span style={{ color: "#6B7785" }}>{pct}% of {fmt(c.target)}</span>
         </div>
 
         {/* Meta */}
-        <div style={{ display: "flex", alignItems: "center", gap: 7, margin: "14px 0 16px", fontSize: 12.5, color: "#7c857d" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 7, margin: "14px 0 16px", fontSize: 12.5, color: "#6B7785" }}>
           <span className="ms" style={{ fontSize: 16 }}>group</span>{c.donors.toLocaleString()} donors
           <span style={{ margin: "0 4px" }}>·</span>
           <span className="ms" style={{ fontSize: 16 }}>schedule</span>{c.days} days left
@@ -162,13 +162,13 @@ function CampaignCard({ c }) {
         <div style={{ display: "flex", gap: 9 }}>
           <button
             onClick={() => navigate("/login")}
-            style={{ flex: 1, border: "none", background: "#618764", color: "#fff", borderRadius: 10, padding: 11, font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}
+            style={{ flex: 1, border: "none", background: "#146C94", color: "#fff", borderRadius: 10, padding: 11, font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}
           >
             Donate
           </button>
           <button
             onClick={() => navigate("/login")}
-            style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 10, padding: "11px 14px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}
+            style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 10, padding: "11px 14px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer" }}
           >
             Details
           </button>
@@ -189,17 +189,17 @@ function TransparencyMap() {
   return (
     <div style={{ position: "relative", height: 340 }}>
       {!GOOGLE_MAPS_API_KEY && (
-        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#8a948b", fontSize: 13.5 }}>
+        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#6B7785", fontSize: 13.5 }}>
           Map unavailable — Google Maps API key not configured.
         </div>
       )}
       {GOOGLE_MAPS_API_KEY && loadError && (
-        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#a8482a", fontSize: 13.5 }}>
+        <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#C62828", fontSize: 13.5 }}>
           Failed to load Google Maps.
         </div>
       )}
       {GOOGLE_MAPS_API_KEY && !loadError && !isLoaded && (
-        <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#8a948b", fontSize: 13.5 }}>Loading map…</div>
+        <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#6B7785", fontSize: 13.5 }}>Loading map…</div>
       )}
       {GOOGLE_MAPS_API_KEY && isLoaded && (
         <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={SRI_LANKA_CENTER} zoom={7.4}>
@@ -225,7 +225,7 @@ function TransparencyMap() {
               onClick={() => setActive({ ...o, kind: "org" })}
               icon={{
                 path: window.google.maps.SymbolPath.CIRCLE,
-                fillColor: "#2f5a6b",
+                fillColor: "#146C94",
                 fillOpacity: 1,
                 strokeColor: "#fff",
                 strokeWeight: 2,
@@ -237,7 +237,7 @@ function TransparencyMap() {
             <InfoWindowF position={active.pos} onCloseClick={() => setActive(null)}>
               <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", minWidth: 140 }}>
                 <div style={{ fontWeight: 700, fontSize: 13 }}>{active.name}</div>
-                <div style={{ fontSize: 11.5, color: "#5b665d" }}>{active.kind === "zone" ? `${active.severity} · disaster zone` : "Relief organisation"}</div>
+                <div style={{ fontSize: 11.5, color: "#526273" }}>{active.kind === "zone" ? `${active.severity} · disaster zone` : "Relief organisation"}</div>
               </div>
             </InfoWindowF>
           )}
@@ -245,7 +245,7 @@ function TransparencyMap() {
       )}
       {/* Legend */}
       <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,.94)", borderRadius: 10, padding: "9px 12px", fontSize: 11.5, display: "flex", gap: 14, pointerEvents: "none" }}>
-        {[{ color: "#a8482a", label: "Critical" }, { color: "#9a7423", label: "High" }, { color: "#46714b", label: "Stable" }, { color: "#2f5a6b", label: "Relief org" }].map((l) => (
+        {[{ color: "#C62828", label: "Critical" }, { color: "#F28C28", label: "High" }, { color: "#2E7D5B", label: "Stable" }, { color: "#146C94", label: "Relief org" }].map((l) => (
           <span key={l.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <span style={{ width: 9, height: 9, borderRadius: "50%", background: l.color, display: "inline-block" }} />
             {l.label}
@@ -271,7 +271,7 @@ export default function LandingPage() {
     <>
       {/* 1. Critical Banner */}
       {showBanner && (
-        <div style={{ background: "#3a2c26", color: "#f3e7e0", fontSize: 13.5, padding: "9px 22px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap", position: "relative" }}>
+        <div style={{ background: "#F28C28", color: "#FFFFFF", fontSize: 13.5, padding: "9px 22px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap", position: "relative" }}>
           <span className="ms" style={{ fontSize: 18, color: "#e8a07c" }}>warning</span>
           <span><b style={{ fontWeight: 600 }}>Critical:</b> Ratnapura landslide families need urgent shelter &amp; medicine.</span>
           <Link to="/login" style={{ color: "#f6cdb6", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2 }}>
@@ -279,7 +279,7 @@ export default function LandingPage() {
           </Link>
           <button
             onClick={() => setShowBanner(false)}
-            style={{ position: "absolute", right: 16, background: "none", border: "none", color: "#f3e7e0", cursor: "pointer", fontSize: 18, lineHeight: 1, padding: "0 4px" }}
+            style={{ position: "absolute", right: 16, background: "none", border: "none", color: "#FFFFFF", cursor: "pointer", fontSize: 18, lineHeight: 1, padding: "0 4px" }}
           >
             ×
           </button>
@@ -291,20 +291,20 @@ export default function LandingPage() {
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "60px 28px 46px", display: "grid", gridTemplateColumns: "1.02fr .98fr", gap: 56, alignItems: "center" }}>
         {/* Left */}
         <div>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#e6efe6", color: "#3c5a40", fontSize: 12.5, fontWeight: 600, padding: "6px 13px", borderRadius: 999, marginBottom: 22 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "#E7F1F6", color: "#5B825E", fontSize: 12.5, fontWeight: 600, padding: "6px 13px", borderRadius: 999, marginBottom: 22 }}>
             <span className="ms" style={{ fontSize: 16 }}>verified</span> Verified disaster relief · Sri Lanka
           </div>
-          <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 48, lineHeight: 1.04, letterSpacing: "-.02em", fontWeight: 600, margin: "0 0 20px", textWrap: "balance", color: "#1f2622" }}>
+          <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 48, lineHeight: 1.04, letterSpacing: "-.02em", fontWeight: 600, margin: "0 0 20px", textWrap: "balance", color: "#1F2937" }}>
             Transparent Donations.<br />Stronger Communities.
           </h1>
-          <p style={{ fontSize: 18, lineHeight: 1.6, color: "#525d54", margin: "0 0 30px", maxWidth: 500 }}>
+          <p style={{ fontSize: 18, lineHeight: 1.6, color: "#526273", margin: "0 0 30px", maxWidth: 500 }}>
             Support verified relief campaigns and follow every rupee — from your gift to the family it reaches. Together we can rebuild lives.
           </p>
           <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-            <button onClick={() => navigate("/login")} style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 12, padding: "15px 26px", font: "600 16px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 9, boxShadow: "0 10px 24px -8px rgba(97,135,100,.75)" }}>
+            <button onClick={() => navigate("/login")} style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 12, padding: "15px 26px", font: "600 16px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 9, boxShadow: "0 10px 24px -8px rgba(20,108,148,.75)" }}>
               <span className="ms" style={{ fontSize: 20 }}>favorite</span>Donate now
             </button>
-            <button onClick={() => navigate("/login")} style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 12, padding: "15px 22px", font: "600 16px 'Hanken Grotesk'", cursor: "pointer" }}>
+            <button onClick={() => navigate("/login")} style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 12, padding: "15px 22px", font: "600 16px 'Hanken Grotesk'", cursor: "pointer" }}>
               View campaigns
             </button>
           </div>
@@ -313,8 +313,8 @@ export default function LandingPage() {
             {[{ val: "Rs 142M", label: "raised to date" }, { val: "86", label: "verified orgs" }, { val: "100%", label: "fund traceable" }].map((s, i, arr) => (
               <div key={s.label} style={{ display: "flex", alignItems: "center", gap: 30 }}>
                 <div>
-                  <div style={{ fontFamily: "'Newsreader',serif", fontSize: 28, fontWeight: 600, color: "#2f4a33" }}>{s.val}</div>
-                  <div style={{ fontSize: 13, color: "#7c857d" }}>{s.label}</div>
+                  <div style={{ fontFamily: "'Newsreader',serif", fontSize: 28, fontWeight: 600, color: "#0A2947" }}>{s.val}</div>
+                  <div style={{ fontSize: 13, color: "#6B7785" }}>{s.label}</div>
                 </div>
                 {i < arr.length - 1 && <div style={{ width: 1, height: 36, background: "#dde2dc" }} />}
               </div>
@@ -330,28 +330,28 @@ export default function LandingPage() {
             {/* Campaign progress card overlay */}
             <div style={{ position: "absolute", left: 18, bottom: 18, right: 18, background: "rgba(255,255,255,.94)", backdropFilter: "blur(8px)", borderRadius: 16, padding: "15px 17px", pointerEvents: "none" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-                <span className="ms" style={{ fontSize: 20, color: "#618764" }}>flood</span>
+                <span className="ms" style={{ fontSize: 20, color: "#146C94" }}>flood</span>
                 <span style={{ fontWeight: 600, fontSize: 14.5 }}>Kelani River Flood Relief</span>
-                <span style={{ marginLeft: "auto", fontSize: 11.5, fontWeight: 600, color: "#a8482a", background: "#f7e7df", padding: "3px 9px", borderRadius: 999 }}>Critical</span>
+                <span style={{ marginLeft: "auto", fontSize: 11.5, fontWeight: 600, color: "#C62828", background: "#FBE9E9", padding: "3px 9px", borderRadius: 999 }}>Critical</span>
               </div>
               <div style={{ height: 8, background: "#e8ece7", borderRadius: 6, overflow: "hidden" }}>
-                <div style={{ width: "70%", height: "100%", background: "#618764", borderRadius: 6 }} />
+                <div style={{ width: "70%", height: "100%", background: "#146C94", borderRadius: 6 }} />
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 12.5, color: "#5b665d" }}>
-                <span><b style={{ color: "#2f4a33" }}>Rs 4.2M</b> raised</span>
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8, fontSize: 12.5, color: "#526273" }}>
+                <span><b style={{ color: "#0A2947" }}>Rs 4.2M</b> raised</span>
                 <span>70% of Rs 6M</span>
               </div>
             </div>
           </div>
 
           {/* Floating badge — Donors */}
-          <div className="animate-floaty-delay" style={{ position: "absolute", bottom: 64, right: -18, background: "#fff", borderRadius: 14, padding: "12px 15px", boxShadow: "0 14px 30px -14px rgba(31,38,34,.4)", display: "flex", alignItems: "center", gap: 11 }}>
-            <div style={{ width: 38, height: 38, borderRadius: 11, background: "#eef2f4", display: "grid", placeItems: "center" }}>
-              <span className="ms" style={{ fontSize: 22, color: "#2f5a6b" }}>group</span>
+          <div className="animate-floaty-delay" style={{ position: "absolute", bottom: 64, right: -18, background: "#fff", borderRadius: 14, padding: "12px 15px", boxShadow: "0 14px 30px -14px rgba(31,41,55,.4)", display: "flex", alignItems: "center", gap: 11 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 11, background: "#F4F7F9", display: "grid", placeItems: "center" }}>
+              <span className="ms" style={{ fontSize: 22, color: "#146C94" }}>group</span>
             </div>
             <div style={{ lineHeight: 1.15 }}>
-              <div style={{ fontWeight: 700, fontSize: 14, color: "#27302a" }}>1,840 donors</div>
-              <div style={{ fontSize: 11.5, color: "#7c857d" }}>this campaign</div>
+              <div style={{ fontWeight: 700, fontSize: 14, color: "#1F2937" }}>1,840 donors</div>
+              <div style={{ fontSize: 11.5, color: "#6B7785" }}>this campaign</div>
             </div>
           </div>
         </div>
@@ -359,7 +359,7 @@ export default function LandingPage() {
 
       {/*  4. Impact Band  */}
       <section style={{ maxWidth: 1200, margin: "18px auto 0", padding: "0 28px" }}>
-        <div style={{ background: "#212a24", borderRadius: 20, padding: "30px 36px", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24, color: "#fff" }}>
+        <div style={{ background: "#0A2947", borderRadius: 20, padding: "30px 36px", display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 24, color: "#fff" }}>
           {[
             { val: "Rs 142M", label: "Total donations" },
             { val: "38",      label: "Active campaigns" },
@@ -368,7 +368,7 @@ export default function LandingPage() {
           ].map((s) => (
             <div key={s.label}>
               <div style={{ fontFamily: "'Newsreader',serif", fontSize: 34, fontWeight: 600 }}>{s.val}</div>
-              <div style={{ fontSize: 13.5, color: "#a9b4aa", marginTop: 2 }}>{s.label}</div>
+              <div style={{ fontSize: 13.5, color: "#D8E0E7", marginTop: 2 }}>{s.label}</div>
             </div>
           ))}
         </div>
@@ -378,7 +378,7 @@ export default function LandingPage() {
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "62px 28px 20px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 24, flexWrap: "wrap" }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#618764", marginBottom: 8 }}>Active relief campaigns</div>
+            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#146C94", marginBottom: 8 }}>Active relief campaigns</div>
             <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 36, fontWeight: 600, letterSpacing: "-.02em", margin: 0 }}>Where help is needed now</h2>
           </div>
           {/* Filter chips */}
@@ -390,9 +390,9 @@ export default function LandingPage() {
                   key={chip}
                   onClick={() => setFilterType(chip)}
                   style={{
-                    border: `1px solid ${active ? "#618764" : "#cdd5cd"}`,
-                    background: active ? "#618764" : "#fff",
-                    color: active ? "#fff" : "#46514a",
+                    border: `1px solid ${active ? "#146C94" : "#D8E0E7"}`,
+                    background: active ? "#146C94" : "#fff",
+                    color: active ? "#fff" : "#1F2937",
                     borderRadius: 999, padding: "8px 15px",
                     font: "600 13px 'Hanken Grotesk'", cursor: "pointer",
                   }}
@@ -412,17 +412,17 @@ export default function LandingPage() {
       {/*  6. How It Works  */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "62px 28px" }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#618764", marginBottom: 8 }}>How it works</div>
+          <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#146C94", marginBottom: 8 }}>How it works</div>
           <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 36, fontWeight: 600, letterSpacing: "-.02em", margin: 0 }}>Give once. Follow it the whole way.</h2>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24 }}>
           {STEPS.map((s) => (
-            <div key={s.h} style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 18, padding: "30px 26px" }}>
-              <div style={{ width: 54, height: 54, borderRadius: 15, background: "#e6efe6", display: "grid", placeItems: "center", marginBottom: 18 }}>
-                <span className="ms" style={{ fontSize: 28, color: "#3c5a40" }}>{s.icon}</span>
+            <div key={s.h} style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 18, padding: "30px 26px" }}>
+              <div style={{ width: 54, height: 54, borderRadius: 15, background: "#E7F1F6", display: "grid", placeItems: "center", marginBottom: 18 }}>
+                <span className="ms" style={{ fontSize: 28, color: "#5B825E" }}>{s.icon}</span>
               </div>
               <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 22, fontWeight: 600, margin: "0 0 9px" }}>{s.h}</h3>
-              <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "#5b665d", margin: 0 }}>{s.p}</p>
+              <p style={{ fontSize: 14.5, lineHeight: 1.6, color: "#526273", margin: 0 }}>{s.p}</p>
             </div>
           ))}
         </div>
@@ -432,13 +432,13 @@ export default function LandingPage() {
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "30px 28px 62px" }}>
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 20, marginBottom: 26, flexWrap: "wrap" }}>
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#618764", marginBottom: 8 }}>From the ground</div>
+            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#146C94", marginBottom: 8 }}>From the ground</div>
             <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 36, fontWeight: 600, letterSpacing: "-.02em", margin: 0 }}>Real relief, documented</h2>
-            <p style={{ fontSize: 15.5, color: "#6b756d", margin: "10px 0 0", maxWidth: 540 }}>
+            <p style={{ fontSize: 15.5, color: "#526273", margin: "10px 0 0", maxWidth: 540 }}>
               Field photos uploaded by verified organisations — so donors see exactly where their help landed.
             </p>
           </div>
-          <button onClick={() => navigate("/login")} style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 11, padding: "11px 18px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
+          <button onClick={() => navigate("/login")} style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 11, padding: "11px 18px", font: "600 14px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
             <span className="ms" style={{ fontSize: 18 }}>photo_library</span>View all updates
           </button>
         </div>
@@ -454,7 +454,7 @@ export default function LandingPage() {
                 gridColumn: `span ${g.colSpan}`,
                 gridRow: `span ${g.rowSpan}`,
                 background: g.tint,
-                boxShadow: "0 2px 6px rgba(31,38,34,.06)",
+                boxShadow: "0 2px 6px rgba(31,41,55,.06)",
                 ...(g.image
                   ? { backgroundImage: `url(${g.image})`, backgroundSize: "cover", backgroundPosition: "center" }
                   : {}),
@@ -462,7 +462,7 @@ export default function LandingPage() {
             >
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(18,26,20,.78) 100%)", pointerEvents: "none" }} />
               {/* Category pill */}
-              <div style={{ position: "absolute", top: 12, left: 12, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.92)", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "#2f4a33", pointerEvents: "none" }}>
+              <div style={{ position: "absolute", top: 12, left: 12, display: "flex", alignItems: "center", gap: 6, background: "rgba(255,255,255,.92)", padding: "4px 10px", borderRadius: 999, fontSize: 11.5, fontWeight: 600, color: "#0A2947", pointerEvents: "none" }}>
                 <span className="ms" style={{ fontSize: 14 }}>{g.icon}</span>{g.tag}
               </div>
               {/* Caption */}
@@ -478,13 +478,13 @@ export default function LandingPage() {
       </section>
 
       {/*  8. Transparency + Map  */}
-      <section style={{ background: "#eef1ec", borderTop: "1px solid #e2e6df", borderBottom: "1px solid #e2e6df" }}>
+      <section style={{ background: "#F4F7F9", borderTop: "1px solid #D8E0E7", borderBottom: "1px solid #D8E0E7" }}>
         <div style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 28px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 52, alignItems: "center" }}>
           {/* Left */}
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#618764", marginBottom: 10 }}>Full transparency</div>
+            <div style={{ fontSize: 13, fontWeight: 600, letterSpacing: ".12em", textTransform: "uppercase", color: "#146C94", marginBottom: 10 }}>Full transparency</div>
             <h2 style={{ fontFamily: "'Newsreader',serif", fontSize: 34, fontWeight: 600, letterSpacing: "-.02em", margin: "0 0 16px", lineHeight: 1.15 }}>Every rupee, accounted for.</h2>
-            <p style={{ fontSize: 16, lineHeight: 1.65, color: "#525d54", margin: "0 0 22px" }}>
+            <p style={{ fontSize: 16, lineHeight: 1.65, color: "#526273", margin: "0 0 22px" }}>
               Donors see exactly which zone and organisation received their funds, what was purchased, and the families it reached — backed by field photos and a live progress bar.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -494,10 +494,10 @@ export default function LandingPage() {
                 { icon: "verified_user",h: "Verified organisations only",         p: "Document checks & fraud monitoring on every campaign." },
               ].map((f) => (
                 <div key={f.h} style={{ display: "flex", gap: 13, alignItems: "flex-start" }}>
-                  <span className="ms" style={{ fontSize: 22, color: "#618764" }}>{f.icon}</span>
+                  <span className="ms" style={{ fontSize: 22, color: "#146C94" }}>{f.icon}</span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: 15 }}>{f.h}</div>
-                    <div style={{ fontSize: 13.5, color: "#6b756d" }}>{f.p}</div>
+                    <div style={{ fontSize: 13.5, color: "#526273" }}>{f.p}</div>
                   </div>
                 </div>
               ))}
@@ -505,12 +505,12 @@ export default function LandingPage() {
           </div>
 
           {/* Right — Stylized map */}
-          <div style={{ background: "#fff", border: "1px solid #e2e6df", borderRadius: 20, padding: 8, boxShadow: "0 24px 50px -28px rgba(50,70,52,.4)" }}>
+          <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 20, padding: 8, boxShadow: "0 24px 50px -28px rgba(50,70,52,.4)" }}>
             <div style={{ borderRadius: 14, overflow: "hidden" }}>
-              <div style={{ background: "#212a24", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
-                <span className="ms" style={{ fontSize: 18, color: "#9ec3a2" }}>map</span>
+              <div style={{ background: "#0A2947", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
+                <span className="ms" style={{ fontSize: 18, color: "#5B825E" }}>map</span>
                 <span style={{ fontWeight: 600, fontSize: 14.5 }}>Live disaster map · Sri Lanka</span>
-                <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>{DISASTER_ZONES.length} active zones</span>
+                <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#D8E0E7" }}>{DISASTER_ZONES.length} active zones</span>
               </div>
               <TransparencyMap />
             </div>
@@ -521,23 +521,23 @@ export default function LandingPage() {
       {/*  9. Role CTAs  */}
       <section style={{ maxWidth: 1200, margin: "0 auto", padding: "64px 28px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-          <div style={{ background: "linear-gradient(135deg,#2f4a33,#4a6b50)", borderRadius: 20, padding: "38px 36px", color: "#fff" }}>
+          <div style={{ background: "linear-gradient(135deg,#0A2947,#5B825E)", borderRadius: 20, padding: "38px 36px", color: "#fff" }}>
             <span className="ms" style={{ fontSize: 34, color: "#bcd9bf" }}>corporate_fare</span>
             <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 26, fontWeight: 600, margin: "14px 0 10px" }}>Run relief? Register your organisation.</h3>
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: "#d7e3d6", margin: "0 0 22px" }}>
+            <p style={{ fontSize: 15, lineHeight: 1.6, color: "#E8F3EE", margin: "0 0 22px" }}>
               Post campaigns, log shortages, coordinate volunteers and report fund usage — once verified by our team.
             </p>
-            <button onClick={() => navigate("/login")} style={{ border: "none", background: "#fff", color: "#2f4a33", borderRadius: 10, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
+            <button onClick={() => navigate("/login")} style={{ border: "none", background: "#fff", color: "#0A2947", borderRadius: 10, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
               Register organisation →
             </button>
           </div>
-          <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 20, padding: "38px 36px" }}>
-            <span className="ms" style={{ fontSize: 34, color: "#618764" }}>diversity_3</span>
-            <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 26, fontWeight: 600, margin: "14px 0 10px", color: "#1f2622" }}>Have time to give? Volunteer.</h3>
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: "#5b665d", margin: "0 0 22px" }}>
+          <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 20, padding: "38px 36px" }}>
+            <span className="ms" style={{ fontSize: 34, color: "#146C94" }}>diversity_3</span>
+            <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 26, fontWeight: 600, margin: "14px 0 10px", color: "#1F2937" }}>Have time to give? Volunteer.</h3>
+            <p style={{ fontSize: 15, lineHeight: 1.6, color: "#526273", margin: "0 0 22px" }}>
               Register your skills and availability, get matched to tasks near you, and log your hours on the ground.
             </p>
-            <button onClick={() => navigate("/login")} style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 10, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
+            <button onClick={() => navigate("/login")} style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 10, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>
               Become a volunteer →
             </button>
           </div>

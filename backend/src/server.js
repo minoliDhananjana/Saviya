@@ -13,9 +13,22 @@ import connectDB from "./config/db.js";
 const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
+
+  const shutdown = async (signal) => {
+    console.log(`${signal} received; shutting down gracefully`);
+    server.close(async () => {
+      const mongoose = await import("mongoose");
+      await mongoose.default.disconnect();
+      process.exit(0);
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+
+  process.once("SIGINT", () => shutdown("SIGINT"));
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
 }).catch((err) => {
   console.error("Failed to connect to database:", err.message);
   process.exit(1);

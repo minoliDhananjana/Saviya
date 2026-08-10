@@ -1,5 +1,14 @@
 import nodemailer from "nodemailer";
 
+const emailConfig = {
+  host: process.env.SMTP_HOST || process.env.EMAIL_HOST || "localhost",
+  port: Number(process.env.SMTP_PORT || process.env.EMAIL_PORT || 1025),
+  secure: (process.env.SMTP_SECURE || process.env.EMAIL_SECURE) === "true",
+  user: process.env.SMTP_USER || process.env.EMAIL_USER,
+  pass: process.env.SMTP_PASS || process.env.EMAIL_PASS,
+  from: process.env.SMTP_FROM || process.env.EMAIL_FROM || "noreply@saviya.lk",
+};
+
 // Email transporter configuration
 // In production, use environment variables for credentials (Gmail, SendGrid, or custom SMTP)
 const transporter = nodemailer.createTransport({
@@ -11,15 +20,18 @@ const transporter = nodemailer.createTransport({
   // },
 
   // Option 2: Custom SMTP server (SendGrid, Mailgun, AWS SES, etc.)
-  host: process.env.SMTP_HOST || "localhost",
-  port: process.env.SMTP_PORT || 1025,
-  secure: process.env.SMTP_SECURE === "true",
-  auth: process.env.SMTP_USER
+  host: emailConfig.host,
+  port: emailConfig.port,
+  secure: emailConfig.secure,
+  auth: emailConfig.user
     ? {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: emailConfig.user,
+        pass: emailConfig.pass,
       }
     : undefined,
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 10000,
 });
 
 // Email templates
@@ -196,7 +208,7 @@ export const sendEmail = async (to, templateKey, data) => {
     const { subject, html } = template(data);
 
     const mailOptions = {
-      from: process.env.SMTP_FROM || "noreply@saviya.lk",
+      from: emailConfig.from,
       to,
       subject,
       html,
@@ -211,5 +223,7 @@ export const sendEmail = async (to, templateKey, data) => {
     return false;
   }
 };
+
+export const verifyEmailTransport = () => transporter.verify();
 
 export default sendEmail;

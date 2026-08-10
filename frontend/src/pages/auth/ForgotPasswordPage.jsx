@@ -24,28 +24,28 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: "#f6f7f4" }}>
+    <div className="min-h-screen flex items-center justify-center" style={{ background: "#F4F7F9" }}>
       <div style={{ width: 420, maxWidth: "100%", padding: "0 20px" }}>
         <Link to="/" className="flex items-center gap-3 justify-center" style={{ marginBottom: 28, textDecoration: "none" }}>
           <img src={logo} alt="Saviya" style={{ width: 40, height: 40, borderRadius: 11, objectFit: "cover" }} />
-          <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600, color: "#27302a" }}>Saviya</div>
+          <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600, color: "#1F2937" }}>Saviya</div>
         </Link>
 
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 18, padding: 30 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 18, padding: 30 }}>
           {sent ? (
             <div className="text-center">
-              <div style={{ width: 54, height: 54, borderRadius: "50%", background: "#e3f0e6", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
-                <span className="ms" style={{ fontSize: 28, color: "#2f6b41" }}>mail</span>
+              <div style={{ width: 54, height: 54, borderRadius: "50%", background: "#E8F3EE", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+                <span className="ms" style={{ fontSize: 28, color: "#2E7D5B" }}>mail</span>
               </div>
-              <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 22, fontWeight: 600, margin: "0 0 8px", color: "#1f2622" }}>Check your email</h1>
-              <p style={{ fontSize: 14, color: "#6b756d", lineHeight: 1.6, margin: 0 }}>
+              <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 22, fontWeight: 600, margin: "0 0 8px", color: "#1F2937" }}>Check your email</h1>
+              <p style={{ fontSize: 14, color: "#526273", lineHeight: 1.6, margin: 0 }}>
                 If that email is registered, we've sent a link to reset your password. It expires in 1 hour.
               </p>
             </div>
           ) : (
             <>
-              <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 24, fontWeight: 600, margin: "0 0 6px", color: "#1f2622" }}>Forgot your password?</h1>
-              <p style={{ fontSize: 14, color: "#6b756d", margin: "0 0 22px", lineHeight: 1.5 }}>
+              <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 24, fontWeight: 600, margin: "0 0 6px", color: "#1F2937" }}>Forgot your password?</h1>
+              <p style={{ fontSize: 14, color: "#526273", margin: "0 0 22px", lineHeight: 1.5 }}>
                 Enter the email on your account and we'll send you a reset link.
               </p>
               <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
                   type="submit"
                   disabled={submitting}
                   className="w-full mt-5 flex items-center justify-center gap-2 font-semibold text-[15px] text-white rounded-[11px] py-3.5 transition-opacity disabled:opacity-60"
-                  style={{ background: "#618764", border: "none", cursor: "pointer" }}
+                  style={{ background: "#146C94", border: "none", cursor: "pointer" }}
                 >
                   {submitting
                     ? <span className="ms animate-spin text-[19px]">progress_activity</span>
@@ -72,8 +72,8 @@ export default function ForgotPasswordPage() {
           )}
         </div>
 
-        <div className="text-center mt-5" style={{ fontSize: 13.5, color: "#8a948b" }}>
-          <Link to="/login" style={{ color: "#618764", fontWeight: 600, textDecoration: "none" }}>← Back to login</Link>
+        <div className="text-center mt-5" style={{ fontSize: 13.5, color: "#6B7785" }}>
+          <Link to="/login" style={{ color: "#146C94", fontWeight: 600, textDecoration: "none" }}>← Back to login</Link>
         </div>
       </div>
     </div>

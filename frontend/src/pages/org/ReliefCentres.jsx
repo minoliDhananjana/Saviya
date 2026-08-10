@@ -57,13 +57,13 @@ export default function ReliefCentres() {
       subtitle="Verified organisations near you that can share or receive surplus supplies."
     >
       {!myCoords && (
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 20, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div>
             <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 4 }}>Set your relief centre's location</div>
-            <div style={{ fontSize: 13, color: "#7c857d" }}>We need this to show which verified organisations are near you.</div>
+            <div style={{ fontSize: 13, color: "#6B7785" }}>We need this to show which verified organisations are near you.</div>
           </div>
           <button onClick={shareLocation} disabled={locating}
-            style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 10, padding: "11px 18px", font: "600 13.5px 'Hanken Grotesk'", cursor: locating ? "default" : "pointer", whiteSpace: "nowrap" }}>
+            style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 10, padding: "11px 18px", font: "600 13.5px 'Hanken Grotesk'", cursor: locating ? "default" : "pointer", whiteSpace: "nowrap" }}>
             {locating ? "Locating…" : "Share my location"}
           </button>
         </div>
@@ -71,25 +71,25 @@ export default function ReliefCentres() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 18 }}>
         {/* Map */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, overflow: "hidden" }}>
-          <div style={{ background: "#212a24", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
-            <span className="ms" style={{ fontSize: 18, color: "#9ec3a2" }}>pin_drop</span>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, overflow: "hidden" }}>
+          <div style={{ background: "#0A2947", color: "#fff", padding: "14px 18px", display: "flex", alignItems: "center", gap: 9 }}>
+            <span className="ms" style={{ fontSize: 18, color: "#5B825E" }}>pin_drop</span>
             <span style={{ fontWeight: 600, fontSize: 14.5 }}>Relief centre network</span>
-            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#a9b4aa" }}>{centres.length} nearby</span>
+            <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#D8E0E7" }}>{centres.length} nearby</span>
           </div>
           <div style={{ position: "relative", height: 440 }}>
             {!GOOGLE_MAPS_API_KEY && (
-              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#8a948b", fontSize: 13.5 }}>
+              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#6B7785", fontSize: 13.5 }}>
                 Map unavailable — Google Maps API key not configured.
               </div>
             )}
             {GOOGLE_MAPS_API_KEY && loadError && (
-              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#a8482a", fontSize: 13.5 }}>
+              <div style={{ height: "100%", display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#C62828", fontSize: 13.5 }}>
                 Failed to load Google Maps.
               </div>
             )}
             {GOOGLE_MAPS_API_KEY && !loadError && !isLoaded && (
-              <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#8a948b", fontSize: 13.5 }}>Loading map…</div>
+              <div style={{ height: "100%", display: "grid", placeItems: "center", color: "#6B7785", fontSize: 13.5 }}>Loading map…</div>
             )}
             {GOOGLE_MAPS_API_KEY && isLoaded && (
               <GoogleMap mapContainerStyle={{ width: "100%", height: "100%" }} center={center} zoom={myCoords ? 9.5 : 7.4}>
@@ -97,7 +97,7 @@ export default function ReliefCentres() {
                   <MarkerF
                     position={center}
                     onClick={() => setActive({ name: "Your centre", mine: true, pos: center })}
-                    icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#2f4a33", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 10 }}
+                    icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#0A2947", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 10 }}
                   />
                 )}
                 {centres.filter((c) => c.location?.coordinates).map((c) => {
@@ -107,7 +107,7 @@ export default function ReliefCentres() {
                       key={c._id}
                       position={pos}
                       onClick={() => setActive({ name: c.orgName, district: c.district, distanceKm: c.distanceKm, pos })}
-                      icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#46714b", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 8 }}
+                      icon={{ path: window.google.maps.SymbolPath.CIRCLE, fillColor: "#2E7D5B", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2, scale: 8 }}
                     />
                   );
                 })}
@@ -115,7 +115,7 @@ export default function ReliefCentres() {
                   <InfoWindowF position={active.pos} onCloseClick={() => setActive(null)}>
                     <div style={{ fontFamily: "'Hanken Grotesk',sans-serif", minWidth: 140 }}>
                       <div style={{ fontWeight: 700, fontSize: 13 }}>{active.name}</div>
-                      <div style={{ fontSize: 11.5, color: "#5b665d" }}>
+                      <div style={{ fontSize: 11.5, color: "#526273" }}>
                         {active.mine ? "Your relief centre" : `${active.district || ""}${active.distanceKm != null ? ` · ${active.distanceKm} km away` : ""}`}
                       </div>
                     </div>
@@ -126,35 +126,35 @@ export default function ReliefCentres() {
             {/* Legend */}
             {GOOGLE_MAPS_API_KEY && isLoaded && (
               <div style={{ position: "absolute", left: 14, bottom: 14, background: "rgba(255,255,255,.94)", borderRadius: 10, padding: "9px 12px", fontSize: 11.5, display: "flex", gap: 14, pointerEvents: "none" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#2f4a33", display: "inline-block" }} />Your centre</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#46714b", display: "inline-block" }} />Verified org</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#0A2947", display: "inline-block" }} />Your centre</span>
+                <span style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: "#2E7D5B", display: "inline-block" }} />Verified org</span>
               </div>
             )}
           </div>
         </div>
 
         {/* Centre list */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 20, overflowY: "auto", maxHeight: 500 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 20, overflowY: "auto", maxHeight: 500 }}>
           <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 6px" }}>Nearby centres</h3>
           {!myCoords && (
-            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>Set your location to see nearby centres.</div>
+            <div style={{ padding: 16, color: "#6B7785", fontSize: 13 }}>Set your location to see nearby centres.</div>
           )}
           {myCoords && loading && (
-            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>Loading…</div>
+            <div style={{ padding: 16, color: "#6B7785", fontSize: 13 }}>Loading…</div>
           )}
           {myCoords && !loading && centres.length === 0 && (
-            <div style={{ padding: 16, color: "#8a948b", fontSize: 13 }}>No other verified organisations found within {SEARCH_RADIUS_KM}km.</div>
+            <div style={{ padding: 16, color: "#6B7785", fontSize: 13 }}>No other verified organisations found within {SEARCH_RADIUS_KM}km.</div>
           )}
           {centres.map((c) => (
-            <div key={c._id} style={{ padding: "14px 0", borderTop: "1px solid #eef1ec" }}>
+            <div key={c._id} style={{ padding: "14px 0", borderTop: "1px solid #F4F7F9" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 5 }}>
-                <span className="ms" style={{ fontSize: 18, color: "#46714b" }}>warehouse</span>
+                <span className="ms" style={{ fontSize: 18, color: "#2E7D5B" }}>warehouse</span>
                 <span style={{ fontWeight: 600, fontSize: 14, flex: 1, minWidth: 0 }}>{c.orgName}</span>
               </div>
-              <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 10 }}>{c.district} · {c.distanceKm} km away</div>
+              <div style={{ fontSize: 12, color: "#6B7785", marginBottom: 10 }}>{c.district} · {c.distanceKm} km away</div>
               <button
                 onClick={() => toast("Direct coordination isn't available yet — reach out via their contact details", { icon: "🚧" })}
-                style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#27302a", display: "flex", alignItems: "center", gap: 6 }}
+                style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#1F2937", display: "flex", alignItems: "center", gap: 6 }}
               >
                 <span className="ms" style={{ fontSize: 15 }}>swap_horiz</span>Coordinate transfer
               </button>

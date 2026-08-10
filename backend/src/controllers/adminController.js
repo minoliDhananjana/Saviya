@@ -74,24 +74,41 @@ export const getPendingRegistrations = async (req, res) => {
 export const approveRegistration = async (req, res) => {
   try {
     const { action } = req.body; // "approve" | "reject"
+    if (!["approve", "reject"].includes(action)) {
+      return res.status(400).json({ success: false, message: "Action must be 'approve' or 'reject'" });
+    }
     const update = action === "approve"
       ? { verificationStatus: "approved", isVerified: true,  isActive: true }
       : { verificationStatus: "rejected", isVerified: false, isActive: false };
 
-    const user = await User.findByIdAndUpdate(req.params.id, update, { new: true }).select("-password");
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, role: { $in: ["organisation", "volunteer"] }, verificationStatus: "pending" },
+      update,
+      { new: true, runValidators: true }
+    ).select("-password");
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
 
     // Send approval/rejection email (async — don't wait)
+    let notificationSent = false;
     if (action === "approve") {
       if (user.role === "organisation") {
-        sendEmail(user.email, "orgApproved", user);
+        notificationSent = await sendEmail(user.email, "orgApproved", user);
       } else if (user.role === "volunteer") {
-        sendEmail(user.email, "volunteerApproved", user);
+        notificationSent = await sendEmail(user.email, "volunteerApproved", user);
       }
     }
     // Note: rejection emails can be added later if needed
 
-    res.json({ success: true, user });
+    res.json({
+      success: true,
+      user,
+      notificationSent,
+      message: action === "approve"
+        ? notificationSent
+          ? "Account approved and notification email sent"
+          : "Account approved; email notification is not configured"
+        : "Registration rejected",
+    });
   } catch (err) {
     serverError(res, err);
   }
@@ -101,10 +118,17 @@ export const approveRegistration = async (req, res) => {
 export const verifyOrg = async (req, res) => {
   try {
     const { action } = req.body;
+    if (!["approve", "reject"].includes(action)) {
+      return res.status(400).json({ success: false, message: "Action must be 'approve' or 'reject'" });
+    }
     const update = action === "approve"
       ? { verificationStatus: "approved", isVerified: true }
       : { verificationStatus: "rejected", isVerified: false };
-    const org = await User.findByIdAndUpdate(req.params.id, update, { new: true }).select("-password");
+    const org = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "organisation", verificationStatus: "pending" },
+      update,
+      { new: true, runValidators: true }
+    ).select("-password");
     if (!org) return res.status(404).json({ success: false, message: "Organisation not found" });
     res.json({ success: true, org });
   } catch (err) {
@@ -140,12 +164,14 @@ export const toggleUserActive = async (req, res) => {
 // GET /api/admin/reports/summary
 export const getReportsSummary = async (req, res) => {
   try {
-    const [campaignsByDistrict, donationsByType, monthlyDonations] = await Promise.all([
+    const [campaignsByDistrict, donationsByType, monthlyDonations, donorRows, campaignRows] = await Promise.all([
       Campaign.aggregate([
+        { $match: { status: { $ne: "pending" } } },
         { $group: { _id: "$district", count: { $sum: 1 }, raised: { $sum: "$raisedAmount" } } },
         { $sort: { raised: -1 } },
       ]),
       Donation.aggregate([
+        { $match: { status: { $in: ["Confirmed", "Delivered"] } } },
         { $group: { _id: "$type", count: { $sum: 1 }, total: { $sum: "$amount" } } },
       ]),
       Donation.aggregate([
@@ -157,11 +183,47 @@ export const getReportsSummary = async (req, res) => {
             count: { $sum: 1 },
           },
         },
-        { $sort: { "_id.year": 1, "_id.month": 1 } },
+        { $sort: { "_id.year": -1, "_id.month": -1 } },
         { $limit: 12 },
+        { $sort: { "_id.year": 1, "_id.month": 1 } },
+      ]),
+      Donation.aggregate([
+        { $match: { type: "Cash", status: "Confirmed" } },
+        { $group: { _id: "$donor", donationCount: { $sum: 1 }, donated: { $sum: "$amount" } } },
+      ]),
+      Campaign.aggregate([
+        { $match: { status: { $ne: "pending" } } },
+        {
+          $group: {
+            _id: null,
+            total: { $sum: 1 },
+            active: { $sum: { $cond: [{ $in: ["$status", ["active", "urgent"]] }, 1, 0] } },
+            closed: { $sum: { $cond: [{ $eq: ["$status", "closed"] }, 1, 0] } },
+            funded: { $sum: { $cond: [{ $gte: ["$raisedAmount", "$targetAmount"] }, 1, 0] } },
+            totalTarget: { $sum: "$targetAmount" },
+            totalRaised: { $sum: "$raisedAmount" },
+          },
+        },
       ]),
     ]);
-    res.json({ success: true, campaignsByDistrict, donationsByType, monthlyDonations });
+
+    const totalDonationValue = donorRows.reduce((sum, donor) => sum + donor.donated, 0);
+    const totalDonationCount = donorRows.reduce((sum, donor) => sum + donor.donationCount, 0);
+    const campaign = campaignRows[0] || { total: 0, active: 0, closed: 0, funded: 0, totalTarget: 0, totalRaised: 0 };
+    const donorStats = {
+      uniqueDonors: donorRows.length,
+      repeatDonors: donorRows.filter((donor) => donor.donationCount > 1).length,
+      averageDonation: totalDonationCount ? totalDonationValue / totalDonationCount : 0,
+      totalDonationCount,
+      totalDonationValue,
+    };
+    const campaignStats = {
+      ...campaign,
+      successRate: campaign.total ? (campaign.funded / campaign.total) * 100 : 0,
+      fundingRate: campaign.totalTarget ? (campaign.totalRaised / campaign.totalTarget) * 100 : 0,
+    };
+
+    res.json({ success: true, campaignsByDistrict, donationsByType, monthlyDonations, donorStats, campaignStats });
   } catch (err) {
     serverError(res, err);
   }

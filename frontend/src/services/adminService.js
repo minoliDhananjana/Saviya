@@ -7,7 +7,7 @@ export const fetchPendingRegistrations = () =>
   api.get("/admin/registrations/pending").then((r) => r.data.registrations);
 
 export const approveRegistration = (id, action) =>
-  api.patch(`/admin/registrations/${id}/approve`, { action }).then((r) => r.data.user);
+  api.patch(`/admin/registrations/${id}/approve`, { action }).then((r) => r.data);
 
 export const fetchPendingOrgs = () =>
   api.get("/admin/orgs/pending").then((r) => r.data.orgs);

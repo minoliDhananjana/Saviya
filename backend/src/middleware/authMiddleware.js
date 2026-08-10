@@ -18,10 +18,33 @@ export const protect = async (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = await User.findById(decoded.id).select("-password");
+    const user = await User.findById(decoded.id).select("-password");
+    if (user?.isActive && !(
+      (user.role === "organisation" || user.role === "volunteer") &&
+      user.verificationStatus !== "approved"
+    )) {
+      req.user = user;
+    }
 
     if (!req.user) {
       return res.status(401).json({ success: false, message: "User not found" });
+    }
+
+    if (!req.user.isActive) {
+      return res.status(403).json({ success: false, message: "Account is deactivated" });
+    }
+
+    if (
+      (req.user.role === "organisation" || req.user.role === "volunteer") &&
+      req.user.verificationStatus !== "approved"
+    ) {
+      return res.status(403).json({
+        success: false,
+        pendingApproval: req.user.verificationStatus === "pending",
+        message: req.user.verificationStatus === "pending"
+          ? "Your registration is pending admin review."
+          : "Your registration was not approved.",
+      });
     }
 
     next();
@@ -55,10 +78,10 @@ export const protectOptional = async (req, res, next) => {
 // Restrict to specific roles
 export const authorize = (...roles) => {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
+    if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        message: `Role '${req.user.role}' is not authorized for this action`,
+        message: "You are not authorized for this action",
       });
     }
 

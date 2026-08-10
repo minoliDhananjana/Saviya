@@ -1,122 +1,110 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
+import useFetch from "../../hooks/useFetch.js";
+import { createShortage, deleteShortage, fetchOrgShortages } from "../../services/shortageService.js";
 
-const INITIAL_SHORTAGES = [
-  { id: 1, item: "Rice (25 kg bags)",   type: "Food",     zone: "Gampaha",   have: 120, need: 500, uf: "#a8482a", ub: "#f7e7df" },
-  { id: 2, item: "Drinking water (5L)", type: "Water",    zone: "Ratnapura", have: 80,  need: 300, uf: "#a8482a", ub: "#f7e7df" },
-  { id: 3, item: "First aid kits",      type: "Medicine", zone: "Colombo",   have: 40,  need: 100, uf: "#9a7423", ub: "#f4ecd6" },
-  { id: 4, item: "Blankets",            type: "Clothes",  zone: "Vavuniya",  have: 60,  need: 150, uf: "#9a7423", ub: "#f4ecd6" },
-  { id: 5, item: "Oral rehydration",    type: "Medicine", zone: "Mannar",    have: 200, need: 400, uf: "#9a7423", ub: "#f4ecd6" },
-  { id: 6, item: "Tinned fish",         type: "Food",     zone: "Gampaha",   have: 300, need: 600, uf: "#2f6b41", ub: "#e3f0e6" },
-];
+const TYPES = ["Food", "Medicine", "Clothing", "Shelter", "Water"];
+const EMPTY = { item: "", type: "Food", zone: "", haveQuantity: "0", needQuantity: "" };
 
-function getPriorityStyle(have, need) {
-  const pct = have / need;
-  if (pct < 0.35) return { uf: "#a8482a", ub: "#f7e7df" };
-  if (pct < 0.6)  return { uf: "#9a7423", ub: "#f4ecd6" };
-  return { uf: "#2f6b41", ub: "#e3f0e6" };
+function priority(have, need) {
+  const ratio = need > 0 ? have / need : 0;
+  if (ratio < .35) return { label: "Critical", fg: "#C62828", bg: "#FBE9E9" };
+  if (ratio < .6) return { label: "Urgent", fg: "#F28C28", bg: "#FFF1E3" };
+  return { label: "Moderate", fg: "#2E7D5B", bg: "#E8F3EE" };
 }
 
-export default function ShortageReports() {
-  const [shortages, setShortages] = useState(INITIAL_SHORTAGES);
-  const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ item: "", type: "Food", zone: "", have: "", need: "" });
+const inputStyle = { width: "100%", border: "1px solid #D8E0E7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none", background: "#fff" };
 
-  const handleLog = () => {
-    if (!form.item || !form.zone || !form.have || !form.need) { toast.error("Fill in all fields"); return; }
-    const { uf, ub } = getPriorityStyle(Number(form.have), Number(form.need));
-    setShortages((prev) => [...prev, { id: Date.now(), item: form.item, type: form.type, zone: form.zone, have: Number(form.have), need: Number(form.need), uf, ub }]);
-    setForm({ item: "", type: "Food", zone: "", have: "", need: "" });
-    setShowForm(false);
-    toast.success("Shortage logged");
+export default function ShortageReports() {
+  const { data: shortages, loading, error, refetch } = useFetch(fetchOrgShortages);
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(null);
+
+  const update = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+
+  const handleLog = async (event) => {
+    event.preventDefault();
+    if (!form.item.trim() || !form.zone.trim() || !(Number(form.needQuantity) > 0) || Number(form.haveQuantity) < 0) {
+      toast.error("Enter a supply item, zone, and valid quantities");
+      return;
+    }
+    setSaving(true);
+    try {
+      await createShortage({ ...form, haveQuantity: Number(form.haveQuantity), needQuantity: Number(form.needQuantity) });
+      toast.success("Emergency request published");
+      setForm(EMPTY);
+      setShowForm(false);
+      await refetch();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not publish request");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async (id) => {
+    if (!window.confirm("Remove this emergency request?")) return;
+    setDeleting(id);
+    try {
+      await deleteShortage(id);
+      toast.success("Emergency request removed");
+      await refetch();
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not remove request");
+    } finally {
+      setDeleting(null);
+    }
   };
 
   return (
     <PortalLayout
-      title="Shortage reports"
-      subtitle="Log current shortages by type and zone. Visible to donors & admin."
-      actions={
-        <button onClick={() => setShowForm(true)}
-          style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 11, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
-          <span className="ms" style={{ fontSize: 19 }}>add</span>Log shortage
-        </button>
-      }
+      title="Emergency requests"
+      subtitle="Publish quantified supply needs by type and affected zone."
+      actions={<button onClick={() => setShowForm((value) => !value)} style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 11, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer" }}>{showForm ? "Close form" : "+ New request"}</button>}
     >
-      {/* Log shortage form */}
       {showForm && (
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22, marginBottom: 18 }}>
-          <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: "0 0 14px" }}>Log new shortage</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 0.8fr 0.8fr", gap: 12, marginBottom: 14 }}>
-            {[
-              { label: "Supply item", key: "item", placeholder: "e.g. Rice (25 kg bags)" },
-              { label: "Zone",        key: "zone", placeholder: "e.g. Gampaha" },
-            ].map((f) => (
-              <div key={f.key}>
-                <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>{f.label}</label>
-                <input value={form[f.key]} onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))} placeholder={f.placeholder}
-                  style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
-              </div>
-            ))}
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Type</label>
-              <select value={form.type} onChange={(e) => setForm((p) => ({ ...p, type: e.target.value }))}
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", background: "#fff", outline: "none", boxSizing: "border-box" }}>
-                {["Food","Water","Medicine","Clothes","Shelter"].map((t) => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Have</label>
-              <input type="number" value={form.have} onChange={(e) => setForm((p) => ({ ...p, have: e.target.value }))} placeholder="80"
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
-            </div>
-            <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Need</label>
-              <input type="number" value={form.need} onChange={(e) => setForm((p) => ({ ...p, need: e.target.value }))} placeholder="300"
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
-            </div>
+        <form onSubmit={handleLog} style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 22, marginBottom: 18 }}>
+          <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, margin: "0 0 14px" }}>Post quantified supply need</h3>
+          <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr .8fr .8fr", gap: 12 }}>
+            <label style={{ fontSize: 12, fontWeight: 600, color: "#526273" }}>Supply item<input value={form.item} onChange={update("item")} style={{ ...inputStyle, marginTop: 5 }} placeholder="e.g. Rice packs" /></label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: "#526273" }}>Type<select value={form.type} onChange={update("type")} style={{ ...inputStyle, marginTop: 5 }}>{TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: "#526273" }}>Affected zone<input value={form.zone} onChange={update("zone")} style={{ ...inputStyle, marginTop: 5 }} placeholder="e.g. Gampaha" /></label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: "#526273" }}>Available<input type="number" min="0" value={form.haveQuantity} onChange={update("haveQuantity")} style={{ ...inputStyle, marginTop: 5 }} /></label>
+            <label style={{ fontSize: 12, fontWeight: 600, color: "#526273" }}>Required<input type="number" min="1" value={form.needQuantity} onChange={update("needQuantity")} style={{ ...inputStyle, marginTop: 5 }} /></label>
           </div>
-          <div style={{ display: "flex", gap: 10 }}>
-            <button onClick={handleLog}
-              style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 9, padding: "9px 18px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
-              Save
-            </button>
-            <button onClick={() => setShowForm(false)}
-              style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 9, padding: "9px 16px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>
-              Cancel
-            </button>
+          <div style={{ display: "flex", gap: 10, marginTop: 15 }}>
+            <button type="submit" disabled={saving} style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 9, padding: "10px 18px", fontWeight: 600, cursor: "pointer", opacity: saving ? .65 : 1 }}>{saving ? "Publishing..." : "Publish request"}</button>
+            <button type="button" onClick={() => setShowForm(false)} style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "10px 16px", fontWeight: 600, cursor: "pointer" }}>Cancel</button>
           </div>
-        </div>
+        </form>
       )}
 
-      {/* Table */}
-      <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1.4fr 1fr", gap: 14, padding: "14px 22px", background: "#f6f7f4", borderBottom: "1px solid #e6e9e4", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".06em", color: "#8a948b" }}>
-          <div>Supply item</div><div>Type</div><div>Zone</div><div>Stock level</div><div>Priority</div>
+      {loading && <div style={{ padding: 48, textAlign: "center", color: "#6B7785" }}>Loading requests...</div>}
+      {error && <div style={{ padding: 18, color: "#C62828", background: "#FBE9E9", borderRadius: 12 }}>{error}</div>}
+      {!loading && !error && (shortages || []).length === 0 && <div style={{ padding: 48, textAlign: "center", color: "#6B7785", background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16 }}>No emergency requests published yet.</div>}
+
+      {!loading && !error && (shortages || []).length > 0 && (
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, overflow: "hidden" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1.5fr 1fr auto", gap: 14, padding: "14px 22px", background: "#F4F7F9", fontSize: 12, fontWeight: 600, color: "#6B7785", textTransform: "uppercase" }}><div>Supply</div><div>Type</div><div>Zone</div><div>Quantity</div><div>Priority</div><div /></div>
+          {shortages.map((request) => {
+            const have = request.haveQuantity || 0;
+            const need = request.needQuantity || 0;
+            const pct = Math.min(100, Math.round((have / Math.max(need, 1)) * 100));
+            const status = priority(have, need);
+            return (
+              <div key={request._id} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1.5fr 1fr auto", gap: 14, padding: "15px 22px", borderTop: "1px solid #F4F7F9", alignItems: "center" }}>
+                <div style={{ fontWeight: 600 }}>{request.item}</div><div style={{ color: "#526273" }}>{request.type}</div><div style={{ color: "#526273" }}>{request.zone}</div>
+                <div><div style={{ height: 7, background: "#F4F7F9", borderRadius: 6, overflow: "hidden" }}><div style={{ width: `${pct}%`, height: "100%", background: "#146C94" }} /></div><div style={{ fontSize: 11.5, color: "#6B7785", marginTop: 4 }}>{have} available / {need} required ({Math.max(0, need - have)} short)</div></div>
+                <div><span style={{ fontSize: 11.5, fontWeight: 600, color: status.fg, background: status.bg, padding: "4px 10px", borderRadius: 999 }}>{status.label}</span></div>
+                <button onClick={() => remove(request._id)} disabled={deleting === request._id} style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#C62828", borderRadius: 8, padding: "7px 10px", cursor: "pointer" }}>{deleting === request._id ? "..." : "Remove"}</button>
+              </div>
+            );
+          })}
         </div>
-        {shortages.map((s) => {
-          const pct = Math.min(100, Math.round((s.have / s.need) * 100));
-          const gap = s.need - s.have;
-          return (
-            <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1.4fr 1fr", gap: 14, padding: "16px 22px", borderBottom: "1px solid #eef1ec", alignItems: "center" }}>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>{s.item}</div>
-              <div style={{ fontSize: 13, color: "#5b665d" }}>{s.type}</div>
-              <div style={{ fontSize: 13, color: "#5b665d" }}>{s.zone}</div>
-              <div>
-                <div style={{ height: 7, background: "#eef1ec", borderRadius: 6, overflow: "hidden" }}>
-                  <div style={{ width: `${pct}%`, height: "100%", background: "#618764", borderRadius: 6 }} />
-                </div>
-                <div style={{ fontSize: 11.5, color: "#9aa39b", marginTop: 4 }}>{s.have} / {s.need}</div>
-              </div>
-              <div>
-                <span style={{ fontSize: 11.5, fontWeight: 600, color: s.uf, background: s.ub, padding: "4px 10px", borderRadius: 999 }}>
-                  {gap > 0 ? `${gap} short` : "Sufficient"}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      )}
     </PortalLayout>
   );
 }

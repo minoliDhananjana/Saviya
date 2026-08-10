@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Input from "../../components/ui/Input.jsx";
+import logo from "../../assets/logo/saviya logo1.png";
 
 const ROLES = [
   { id: "donor",        label: "Donor",        icon: "favorite",        desc: "Donate & track impact" },
@@ -73,9 +74,9 @@ function Chip({ label, selected, onClick }) {
       onClick={onClick}
       className="px-3 py-[7px] rounded-full text-[12.5px] font-semibold border-[1.5px] transition-colors duration-150"
       style={{
-        border: selected ? "1.5px solid #618764" : "1.5px solid #d7ded7",
-        background: selected ? "#e6efe6" : "#fff",
-        color: selected ? "#2f4a33" : "#5b665d",
+        border: selected ? "1.5px solid #146C94" : "1.5px solid #D8E0E7",
+        background: selected ? "#E7F1F6" : "#fff",
+        color: selected ? "#0A2947" : "#526273",
       }}
     >
       {label}
@@ -108,7 +109,7 @@ export default function LoginPage() {
       let user;
       if (mode === "login") {
         user = await login({ email: data.email, password: data.password });
-        toast.success("Welcome back!");
+        toast.success(user.loginMessage || "Welcome back!");
         navigate(DASHBOARD[user.role]);
       } else {
         if (data.confirm !== undefined && data.password !== data.confirm) {
@@ -124,7 +125,14 @@ export default function LoginPage() {
         }
         const derivedName =
           role === "organisation" ? (data.contactPerson || data.orgName) : data.name;
-        const payload = { ...data, role, name: derivedName, skills, availability: avail };
+        const payload = {
+          ...data,
+          role,
+          name: derivedName,
+          skills,
+          availability: avail,
+          documents: role === "organisation" && docFileName ? [docFileName] : [],
+        };
         delete payload.confirm;
         user = await registerUser(payload);
 
@@ -157,7 +165,7 @@ export default function LoginPage() {
       <div
         className="text-white flex flex-col relative overflow-hidden"
         style={{
-          background: "linear-gradient(155deg,#2f4a33 0%,#46684b 60%,#5d8060 100%)",
+          background: "linear-gradient(155deg,#0A2947 0%,#46684b 60%,#5d8060 100%)",
           padding: "48px 56px",
         }}
       >
@@ -169,15 +177,15 @@ export default function LoginPage() {
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 relative z-10 w-fit">
-          <div
-            className="w-10 h-10 rounded-[11px] grid place-items-center"
-            style={{ background: "#618764", boxShadow: "0 4px 12px -4px rgba(97,135,100,.6)" }}
-          >
-            <span className="ms text-white text-[20px]">volunteer_activism</span>
-          </div>
+          <img
+            src={logo}
+            alt="Saviya"
+            className="w-10 h-10 rounded-[11px]"
+            style={{ objectFit: "cover", boxShadow: "0 4px 12px -4px rgba(20,108,148,.6)" }}
+          />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: "'Newsreader',serif", fontSize: 20, fontWeight: 600 }}>Saviya</div>
-            <div style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#aebfae", fontWeight: 600 }}>
+            <div style={{ fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#D8E0E7", fontWeight: 600 }}>
               Relief Network
             </div>
           </div>
@@ -214,14 +222,14 @@ export default function LoginPage() {
       {/* Right form panel*/}
       <div
         className="flex items-start justify-center overflow-y-auto"
-        style={{ padding: "46px 40px", background: "#f6f7f4", maxHeight: "100vh" }}
+        style={{ padding: "46px 40px", background: "#F4F7F9", maxHeight: "100vh" }}
       >
         <div style={{ width: 440, maxWidth: "100%" }}>
 
           {/* Mode tabs */}
           <div
             className="flex gap-1 p-1 mb-6 rounded-[13px]"
-            style={{ background: "#eceeea" }}
+            style={{ background: "#F4F7F9" }}
           >
             {["login", "register"].map((m) => (
               <button
@@ -231,8 +239,8 @@ export default function LoginPage() {
                 className="flex-1 rounded-[10px] py-2.5 text-sm font-semibold transition-all duration-150"
                 style={{
                   background: mode === m ? "#fff" : "transparent",
-                  color: mode === m ? "#27302a" : "#6b756d",
-                  boxShadow: mode === m ? "0 1px 4px rgba(31,38,34,.12)" : "none",
+                  color: mode === m ? "#1F2937" : "#526273",
+                  boxShadow: mode === m ? "0 1px 4px rgba(31,41,55,.12)" : "none",
                   border: "none",
                   cursor: "pointer",
                 }}
@@ -246,14 +254,14 @@ export default function LoginPage() {
           <h1 style={{ fontFamily: "'Newsreader',serif", fontSize: 28, fontWeight: 600, margin: "0 0 4px" }}>
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
-          <p style={{ fontSize: 14, color: "#6b756d", margin: "0 0 22px", lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: "#526273", margin: "0 0 22px", lineHeight: 1.5 }}>
             {mode === "login"
               ? "Log in to your Saviya account to continue."
               : "Choose your role and join the Saviya relief network."}
           </p>
 
           {/* Role chooser */}
-          <div style={{ fontSize: 12, color: "#8a948b", marginBottom: 9, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em" }}>
+          <div style={{ fontSize: 12, color: "#6B7785", marginBottom: 9, fontWeight: 600, textTransform: "uppercase", letterSpacing: ".1em" }}>
             SELECT YOUR ROLE
           </div>
           <div className="grid grid-cols-3 gap-2.5 mb-6">
@@ -266,15 +274,15 @@ export default function LoginPage() {
                   onClick={() => setRole(r.id)}
                   className="flex flex-col items-center gap-2 py-3.5 px-2 rounded-[13px] text-center transition-all duration-150 cursor-pointer"
                   style={{
-                    border: active ? "1.5px solid #618764" : "1.5px solid #e0e5df",
-                    background: active ? "#618764" : "#fff",
-                    color: active ? "#fff" : "#5b665d",
-                    boxShadow: active ? "0 4px 14px -4px rgba(97,135,100,.4)" : "none",
+                    border: active ? "1.5px solid #146C94" : "1.5px solid #D8E0E7",
+                    background: active ? "#146C94" : "#fff",
+                    color: active ? "#fff" : "#526273",
+                    boxShadow: active ? "0 4px 14px -4px rgba(20,108,148,.4)" : "none",
                   }}
                 >
                   <span
                     className="ms text-[22px]"
-                    style={{ color: active ? "#fff" : "#618764" }}
+                    style={{ color: active ? "#fff" : "#146C94" }}
                   >
                     {r.icon}
                   </span>
@@ -312,12 +320,12 @@ export default function LoginPage() {
                     {...register("password", { required: "Password is required" })}
                   />
                   <div className="flex items-center justify-between text-sm">
-                    <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#5b665d" }} onClick={() => setRememberMe((v) => !v)}>
+                    <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#526273" }} onClick={() => setRememberMe((v) => !v)}>
                       <span
                         className="w-[17px] h-[17px] rounded-[5px] grid place-items-center flex-shrink-0"
                         style={{
-                          border: rememberMe ? "1.5px solid #618764" : "1.5px solid #cdd5cd",
-                          background: rememberMe ? "#618764" : "#fff",
+                          border: rememberMe ? "1.5px solid #146C94" : "1.5px solid #D8E0E7",
+                          background: rememberMe ? "#146C94" : "#fff",
                           transition: "all .15s",
                         }}
                       >
@@ -325,7 +333,7 @@ export default function LoginPage() {
                       </span>
                       Remember me
                     </label>
-                    <Link to="/forgot-password" style={{ color: "#618764", fontWeight: 600, fontSize: 13, textDecoration: "none" }}>
+                    <Link to="/forgot-password" style={{ color: "#146C94", fontWeight: 600, fontSize: 13, textDecoration: "none" }}>
                       Forgot password?
                     </Link>
                   </div>
@@ -336,7 +344,7 @@ export default function LoginPage() {
               {mode === "register" && role === "donor" && (
                 <>
                   <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#eef2ec", color: "#46604a", lineHeight: 1.5 }}>
-                    <span className="ms text-[18px] flex-shrink-0" style={{ color: "#618764" }}>bolt</span>
+                    <span className="ms text-[18px] flex-shrink-0" style={{ color: "#146C94" }}>bolt</span>
                     <span>Instant access — start donating and tracking your impact right away.</span>
                   </div>
                   <Input
@@ -361,7 +369,7 @@ export default function LoginPage() {
                       placeholder="••••••••"
                       icon="lock"
                       error={errors.password?.message}
-                      {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
+                      {...register("password", { required: "Password is required", minLength: { value: 12, message: "Min 12 characters" } })}
                     />
                     <Input
                       label="Confirm"
@@ -378,8 +386,8 @@ export default function LoginPage() {
               {/* REGISTER: ORGANISATION */}
               {mode === "register" && role === "organisation" && (
                 <>
-                  <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#f4ecd6", color: "#7a5e1f", lineHeight: 1.5 }}>
-                    <span className="ms text-[18px] flex-shrink-0" style={{ color: "#9a7423" }}>verified_user</span>
+                  <div className="flex items-start gap-2.5 rounded-[11px] p-3 text-[12.5px]" style={{ background: "#FFF1E3", color: "#7a5e1f", lineHeight: 1.5 }}>
+                    <span className="ms text-[18px] flex-shrink-0" style={{ color: "#F28C28" }}>verified_user</span>
                     <span>Your account activates after our team verifies your documents — usually within 48 hours.</span>
                   </div>
                   <Input
@@ -390,10 +398,10 @@ export default function LoginPage() {
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <Input
-                      label="Registration no. (optional)"
-                      placeholder="NGO/2025/0000 (optional)"
+                      label="Registration no."
+                      placeholder="NGO/2025/0000"
                       error={errors.registrationNo?.message}
-                      {...register("registrationNo")}
+                      {...register("registrationNo", { required: "Registration number is required" })}
                     />
                     <Input
                       label="Contact person"
@@ -416,10 +424,10 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     icon="lock"
                     error={errors.password?.message}
-                    {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
+                    {...register("password", { required: "Password is required", minLength: { value: 12, message: "Min 12 characters" } })}
                   />
                   <div>
-                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#5b665d" }}>Verification document</label>
+                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#526273" }}>Verification document</label>
                     <input
                       ref={docInputRef}
                       type="file"
@@ -429,17 +437,17 @@ export default function LoginPage() {
                     />
                     <div
                       className="border-dashed rounded-[11px] p-5 text-center cursor-pointer"
-                      style={{ border: docFileName ? "1.5px dashed #618764" : "1.5px dashed #cdd5cd", color: docFileName ? "#2f4a33" : "#9aa39b", background: docFileName ? "#f0f6f0" : "#fff" }}
+                      style={{ border: docFileName ? "1.5px dashed #146C94" : "1.5px dashed #D8E0E7", color: docFileName ? "#0A2947" : "#6B7785", background: docFileName ? "#f0f6f0" : "#fff" }}
                       onClick={() => docInputRef.current?.click()}
                     >
-                      <span className="ms text-[24px] block mb-1" style={{ color: docFileName ? "#618764" : "#9aa39b" }}>
+                      <span className="ms text-[24px] block mb-1" style={{ color: docFileName ? "#146C94" : "#6B7785" }}>
                         {docFileName ? "check_circle" : "upload_file"}
                       </span>
                       <div className="text-[12.5px]">
                         {docFileName ? docFileName : "Upload registration certificate or NGO licence (PDF, JPG, PNG)"}
                       </div>
                     </div>
-                    <div className="text-[11.5px] mt-1.5" style={{ color: "#9aa39b" }}>
+                    <div className="text-[11.5px] mt-1.5" style={{ color: "#6B7785" }}>
                       Accepted: Grama Niladhari letter · Divisional Secretariat certificate · NGO Secretariat certificate
                     </div>
                   </div>
@@ -457,10 +465,10 @@ export default function LoginPage() {
                       {...register("name", { required: "Name is required" })}
                     />
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-sm font-semibold" style={{ color: "#27302a" }}>District</label>
+                      <label className="text-sm font-semibold" style={{ color: "#1F2937" }}>District</label>
                       <select
                         className="w-full border text-sm rounded-[10px] px-3.5 py-[10px] outline-none transition-colors"
-                        style={{ borderColor: errors.district ? "#a8482a" : "#d7ded7", color: "#27302a", background: "#fff" }}
+                        style={{ borderColor: errors.district ? "#C62828" : "#D8E0E7", color: "#1F2937", background: "#fff" }}
                         {...register("district", { required: "District is required" })}
                       >
                         <option value="">Select district</option>
@@ -483,7 +491,7 @@ export default function LoginPage() {
                       placeholder="••••••••"
                       icon="lock"
                       error={errors.password?.message}
-                      {...register("password", { required: "Password is required", minLength: { value: 6, message: "Min 6 characters" } })}
+                      {...register("password", { required: "Password is required", minLength: { value: 12, message: "Min 12 characters" } })}
                     />
                     <Input
                       label="Confirm"
@@ -496,7 +504,7 @@ export default function LoginPage() {
                   </div>
                   {/* Skills chips */}
                   <div>
-                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#5b665d" }}>Your skills</label>
+                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#526273" }}>Your skills</label>
                     <div className="flex flex-wrap gap-1.5">
                       {SKILLS.map((s) => (
                         <Chip key={s} label={s} selected={skills.includes(s)} onClick={() => toggleChip(skills, setSkills, s)} />
@@ -505,7 +513,7 @@ export default function LoginPage() {
                   </div>
                   {/* Availability chips */}
                   <div>
-                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#5b665d" }}>Availability</label>
+                    <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#526273" }}>Availability</label>
                     <div className="flex flex-wrap gap-1.5">
                       {AVAILABILITY.map((a) => (
                         <Chip key={a} label={a} selected={avail.includes(a)} onClick={() => toggleChip(avail, setAvail, a)} />
@@ -523,7 +531,7 @@ export default function LoginPage() {
               type="submit"
               disabled={submitting}
               className="w-full mt-5 flex items-center justify-center gap-2 font-semibold text-[15px] text-white rounded-[11px] py-3.5 transition-opacity disabled:opacity-60"
-              style={{ background: "#618764", border: "none", cursor: "pointer", boxShadow: "0 8px 20px -8px rgba(97,135,100,.7)" }}
+              style={{ background: "#146C94", border: "none", cursor: "pointer", boxShadow: "0 8px 20px -8px rgba(20,108,148,.7)" }}
             >
               {submitting
                 ? <span className="ms animate-spin text-[19px]">progress_activity</span>
@@ -533,10 +541,10 @@ export default function LoginPage() {
           </form>
 
           <div className="text-center mt-5 flex flex-col gap-2">
-            <Link to="/" style={{ fontSize: 13.5, color: "#8a948b", textDecoration: "none" }}>← Back to site</Link>
+            <Link to="/" style={{ fontSize: 13.5, color: "#6B7785", textDecoration: "none" }}>← Back to site</Link>
             <Link
               to="/Admin"
-              style={{ fontSize: 12.5, color: "#9aa39b", textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}
+              style={{ fontSize: 12.5, color: "#6B7785", textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 5 }}
             >
               <span className="ms" style={{ fontSize: 14 }}>shield_person</span>
               Platform admin? Login here

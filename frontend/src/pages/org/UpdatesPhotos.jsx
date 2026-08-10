@@ -10,10 +10,10 @@ const FUND_USAGE = [
 ];
 
 const FIELD_PHOTOS = [
-  { id: 1, tint: "linear-gradient(135deg,#4a7a9b,#2d5f7a)", cap: "Food distribution · Gampaha" },
-  { id: 2, tint: "linear-gradient(135deg,#618764,#2f4a33)", cap: "Volunteer check-in · Ratnapura" },
-  { id: 3, tint: "linear-gradient(135deg,#9a7423,#6b5018)", cap: "Shelter setup · Colombo" },
-  { id: 4, tint: "linear-gradient(135deg,#7a5a3a,#5a3a1a)", cap: "Medical camp · Gampaha" },
+  { id: 1, tint: "linear-gradient(135deg,#146C94,#146C94)", cap: "Food distribution · Gampaha" },
+  { id: 2, tint: "linear-gradient(135deg,#146C94,#0A2947)", cap: "Volunteer check-in · Ratnapura" },
+  { id: 3, tint: "linear-gradient(135deg,#F28C28,#6b5018)", cap: "Shelter setup · Colombo" },
+  { id: 4, tint: "linear-gradient(135deg,#F28C28,#C62828)", cap: "Medical camp · Gampaha" },
 ];
 
 export default function UpdatesPhotos() {
@@ -33,7 +33,7 @@ export default function UpdatesPhotos() {
     if (!file) return;
     const newPhoto = {
       id: Date.now(),
-      tint: "linear-gradient(135deg,#3c5a40,#2a3f2c)",
+      tint: "linear-gradient(135deg,#5B825E,#2a3f2c)",
       cap: file.name.replace(/\.[^.]+$/, ""),
     };
     setPhotos((prev) => [newPhoto, ...prev]);
@@ -46,62 +46,62 @@ export default function UpdatesPhotos() {
       subtitle="Log purchases and post field photos — visible to all donors."
       actions={
         <button onClick={() => setShowForm(true)}
-          style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 11, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
+          style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 11, padding: "12px 20px", font: "600 14.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 8 }}>
           <span className="ms" style={{ fontSize: 19 }}>add</span>Log fund usage
         </button>
       }
     >
       {/* Log form */}
       {showForm && (
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22, marginBottom: 18 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 22, marginBottom: 18 }}>
           <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: "0 0 14px" }}>Log fund usage</h3>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 12, marginBottom: 14 }}>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Description</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: "#526273", display: "block", marginBottom: 5 }}>Description</label>
               <input value={form.text} onChange={(e) => setForm((p) => ({ ...p, text: e.target.value }))} placeholder="e.g. Rice & dry rations — 400 families"
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Zone</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: "#526273", display: "block", marginBottom: 5 }}>Zone</label>
               <input value={form.zone} onChange={(e) => setForm((p) => ({ ...p, zone: e.target.value }))} placeholder="e.g. Gampaha"
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: "#5b665d", display: "block", marginBottom: 5 }}>Amount (LKR)</label>
+              <label style={{ fontSize: 12, fontWeight: 600, color: "#526273", display: "block", marginBottom: 5 }}>Amount (LKR)</label>
               <input type="number" value={form.amount} onChange={(e) => setForm((p) => ({ ...p, amount: e.target.value }))} placeholder="480000"
-                style={{ width: "100%", border: "1px solid #d7ded7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
+                style={{ width: "100%", border: "1px solid #D8E0E7", borderRadius: 9, padding: "9px 11px", font: "400 13.5px 'Hanken Grotesk'", boxSizing: "border-box", outline: "none" }} />
             </div>
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             <button onClick={handleLog}
-              style={{ border: "none", background: "#618764", color: "#fff", borderRadius: 9, padding: "9px 18px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>Save</button>
+              style={{ border: "none", background: "#146C94", color: "#fff", borderRadius: 9, padding: "9px 18px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>Save</button>
             <button onClick={() => setShowForm(false)}
-              style={{ border: "1px solid #cdd5cd", background: "#fff", color: "#27302a", borderRadius: 9, padding: "9px 16px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>Cancel</button>
+              style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 9, padding: "9px 16px", font: "600 13px 'Hanken Grotesk'", cursor: "pointer" }}>Cancel</button>
           </div>
         </div>
       )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 18 }}>
         {/* Fund usage log */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 22 }}>
           <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: "0 0 6px" }}>Fund usage log</h3>
           {FUND_USAGE.map((f) => (
-            <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 0", borderTop: "1px solid #eef1ec" }}>
-              <span className="ms" style={{ fontSize: 20, color: "#618764" }}>check_circle</span>
+            <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 0", borderTop: "1px solid #F4F7F9" }}>
+              <span className="ms" style={{ fontSize: 20, color: "#146C94" }}>check_circle</span>
               <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 500, fontSize: 14 }}>{f.text}</div>
-                <div style={{ fontSize: 12, color: "#9aa39b" }}>{f.zone} · {f.date}</div>
+                <div style={{ fontSize: 12, color: "#6B7785" }}>{f.zone} · {f.date}</div>
               </div>
-              <div style={{ fontWeight: 600, fontSize: 13.5, color: "#2f4a33" }}>Rs {f.amount.toLocaleString()}</div>
+              <div style={{ fontWeight: 600, fontSize: 13.5, color: "#0A2947" }}>Rs {f.amount.toLocaleString()}</div>
             </div>
           ))}
         </div>
 
         {/* Field photos */}
-        <div style={{ background: "#fff", border: "1px solid #e6e9e4", borderRadius: 16, padding: 22 }}>
+        <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 22 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
             <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 18, fontWeight: 600, margin: 0 }}>Field photos</h3>
-            <label style={{ border: "1px solid #cdd5cd", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#27302a", display: "flex", alignItems: "center", gap: 6 }}>
+            <label style={{ border: "1px solid #D8E0E7", background: "#fff", borderRadius: 9, padding: "7px 13px", font: "600 12.5px 'Hanken Grotesk'", cursor: "pointer", color: "#1F2937", display: "flex", alignItems: "center", gap: 6 }}>
               <span className="ms" style={{ fontSize: 16 }}>upload</span>Upload
               <input type="file" accept="image/*" style={{ display: "none" }} onChange={handleUpload} />
             </label>

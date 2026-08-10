@@ -2,7 +2,7 @@ import Stripe from "stripe";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
-export async function createStripePaymentIntent(amountUsd) {
+export async function createStripePaymentIntent(amountUsd, metadata = {}) {
   // Stripe amounts are in the smallest currency unit — cents for USD.
   // Restricted to card (rather than automatic_payment_methods) since the
   // frontend uses CardElement + confirmCardPayment, a card-only flow that
@@ -11,6 +11,7 @@ export async function createStripePaymentIntent(amountUsd) {
     amount: Math.round(amountUsd * 100),
     currency: "usd",
     payment_method_types: ["card"],
+    metadata,
   });
 }
 
