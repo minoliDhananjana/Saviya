@@ -11,10 +11,12 @@ import {
   capturePaypalDonationOrder,
   createStripeDonationIntent,
   confirmStripeDonationIntent,
+  getPaymentConfig,
 } from "../controllers/donationController.js";
 
 const router = express.Router();
 
+router.get("/config", getPaymentConfig);
 router.post("/", protect, authorize("donor"), createDonation);
 router.post("/paypal/create-order", protect, authorize("donor"), createPaypalDonationOrder);
 router.post("/paypal/capture-order", protect, authorize("donor"), capturePaypalDonationOrder);

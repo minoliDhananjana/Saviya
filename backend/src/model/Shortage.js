@@ -8,6 +8,7 @@ const shortageSchema = new mongoose.Schema(
     zone:         { type: String, required: true },
     haveQuantity: { type: Number, required: true, min: 0 },
     needQuantity: { type: Number, required: true, min: 1 },
+    unit:         { type: String, enum: ["kg", "packs", "boxes", "litres", "items"], default: "items" },
   },
   { timestamps: true }
 );

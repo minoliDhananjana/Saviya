@@ -5,9 +5,18 @@ import { createPaypalOrder as createOrderWithPaypal, capturePaypalOrder } from "
 import { createStripePaymentIntent, retrieveStripePaymentIntent } from "../services/stripeService.js";
 import { lkrToUsd } from "../utils/currency.js";
 import mongoose from "mongoose";
+import User from "../model/User.js";
 
 const isOpenCampaign = (campaign) => ["active", "urgent"].includes(campaign.status);
 const amountMatches = (actual, expected) => Math.abs(Number(actual) - Number(expected)) < 0.01;
+
+export const getPaymentConfig = (_req, res) => {
+  res.json({
+    success: true,
+    paypalClientId: process.env.PAYPAL_CLIENT_ID || null,
+    stripePublishableKey: process.env.STRIPE_PUBLISHABLE_KEY || null,
+  });
+};
 
 const creditPendingDonation = async (filter, nextStatus = "Confirmed") => {
   const session = await mongoose.startSession();
@@ -36,7 +45,7 @@ const creditPendingDonation = async (filter, nextStatus = "Confirmed") => {
 // POST /api/donations  — donor only
 export const createDonation = async (req, res) => {
   try {
-    const { campaignId, type, amount, paymentMethod, depositReference, isAnonymous } = req.body;
+    const { campaignId, type, amount, paymentMethod, depositReference, isAnonymous, delivery } = req.body;
 
     if (type === "Cash" && !(Number(amount) > 0)) {
       return res.status(400).json({ success: false, message: "Amount must be greater than zero" });
@@ -51,6 +60,19 @@ export const createDonation = async (req, res) => {
     const allowedTypes = ["Cash", "Food", "Medicine", "Clothes"];
     if (!allowedTypes.includes(type)) {
       return res.status(400).json({ success: false, message: "Invalid donation type" });
+    }
+
+    if (type !== "Cash") {
+      if (!delivery || !["dropoff", "pickup"].includes(delivery.method)) {
+        return res.status(400).json({ success: false, message: "Select a delivery method" });
+      }
+      if (delivery.method === "dropoff") {
+        const centre = await User.exists({ _id: delivery.centreId, role: "organisation", isActive: true, isVerified: true });
+        if (!centre) return res.status(400).json({ success: false, message: "Select a valid relief centre" });
+      }
+      if (delivery.method === "pickup" && !String(delivery.pickupAddress || "").trim()) {
+        return res.status(400).json({ success: false, message: "Pickup address is required" });
+      }
     }
 
     const bankMethods = ["bank_deposit", "online_bank_transfer"];
@@ -76,6 +98,13 @@ export const createDonation = async (req, res) => {
       depositReference: isBankDeposit ? depositReference : undefined,
       status: "Pending",
       isAnonymous: !!isAnonymous,
+      delivery: type === "Cash" ? undefined : {
+        method: delivery.method,
+        centre: delivery.method === "dropoff" ? delivery.centreId : undefined,
+        pickupAddress: delivery.method === "pickup" ? delivery.pickupAddress : undefined,
+        pickupDate: delivery.method === "pickup" && delivery.pickupDate ? delivery.pickupDate : undefined,
+        pickupTime: delivery.method === "pickup" ? delivery.pickupTime : undefined,
+      },
     });
 
     const populated = await Donation.findById(donation._id).populate("campaign", "title");

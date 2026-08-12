@@ -26,7 +26,7 @@ export const getAllShortages = async (req, res) => {
 // POST /api/shortages  — org only
 export const createShortage = async (req, res) => {
   try {
-    const { item, type, zone, haveQuantity, needQuantity } = req.body;
+    const { item, type, zone, haveQuantity, needQuantity, unit = "items" } = req.body;
     if (!item?.trim() || !zone?.trim()) {
       return res.status(400).json({ success: false, message: "Supply item and zone are required" });
     }
@@ -34,7 +34,7 @@ export const createShortage = async (req, res) => {
       return res.status(400).json({ success: false, message: "Quantities must be valid positive values" });
     }
     const shortage = await Shortage.create({
-      item, type, zone,
+      item, type, zone, unit,
       haveQuantity: Number(haveQuantity),
       needQuantity: Number(needQuantity),
       organisation: req.user._id,
@@ -48,8 +48,12 @@ export const createShortage = async (req, res) => {
 // PATCH /api/shortages/:id  — org only
 export const updateShortage = async (req, res) => {
   try {
-    const { item, type, zone, haveQuantity, needQuantity } = req.body;
-    const update = { item, type, zone };
+    const { item, type, zone, haveQuantity, needQuantity, unit } = req.body;
+    const update = {};
+    if (item !== undefined) update.item = item;
+    if (type !== undefined) update.type = type;
+    if (zone !== undefined) update.zone = zone;
+    if (unit !== undefined) update.unit = unit;
     if (haveQuantity !== undefined) update.haveQuantity = Number(haveQuantity);
     if (needQuantity !== undefined) update.needQuantity = Number(needQuantity);
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import { fetchDashboardStats, fetchPendingRegistrations, approveRegistration, fetchReportsSummary } from "../../services/adminService.js";
+import { useNavigate } from "react-router-dom";
 
 const REFRESH_INTERVAL = 30_000; // 30 seconds
 
@@ -67,6 +68,7 @@ function PendingCard({ reg, onApprove, onReject, loading }) {
 }
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [stats,        setStats]        = useState(null);
   const [pending,      setPending]      = useState([]);
   const [loadingStats, setLoadingStats] = useState(true);
@@ -147,10 +149,10 @@ export default function AdminDashboard() {
             <span className="ms" style={{ fontSize: 17 }}>refresh</span>Refresh
           </button>
           <button
-            onClick={() => toast.success("Report exported")}
+            onClick={() => navigate("/app/admin/reports")}
             style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 11, padding: "10px 16px", font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}
           >
-            <span className="ms" style={{ fontSize: 17 }}>download</span>Export
+            <span className="ms" style={{ fontSize: 17 }}>download</span>Open reports
           </button>
         </div>
       }

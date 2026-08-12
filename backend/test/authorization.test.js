@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { authorize } from "../src/middleware/authMiddleware.js";
 import User from "../src/model/User.js";
+import Task from "../src/model/Task.js";
 
 const response = () => ({
   statusCode: 200,
@@ -61,4 +62,26 @@ test("new passwords shorter than 12 characters are rejected", async () => {
   });
   const error = await user.validate().then(() => null, (validationError) => validationError);
   assert.ok(error.errors.password);
+});
+
+test("tasks store scheduled time as a date and start pending acceptance", async () => {
+  const task = new Task({
+    title: "Distribute supplies",
+    scheduledTime: "2026-12-10T08:30:00.000Z",
+    organisation: "507f1f77bcf86cd799439011",
+    volunteer: "507f1f77bcf86cd799439012",
+  });
+  await task.validate();
+  assert.ok(task.scheduledTime instanceof Date);
+  assert.equal(task.status, "Pending acceptance");
+});
+
+test("task hours reject values above one day", async () => {
+  const task = new Task({
+    title: "Invalid hours",
+    organisation: "507f1f77bcf86cd799439011",
+    hoursLogged: 25,
+  });
+  const error = await task.validate().then(() => null, (validationError) => validationError);
+  assert.ok(error?.errors?.hoursLogged);
 });

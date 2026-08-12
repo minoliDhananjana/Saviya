@@ -10,6 +10,7 @@ import {
   toggleUserActive,
   getReportsSummary,
   getMapData,
+  getFraudAlerts,
 } from "../controllers/adminController.js";
 
 const router = express.Router();
@@ -25,5 +26,6 @@ router.get("/users", getAllUsers);
 router.patch("/users/:id/toggle", toggleUserActive);
 router.get("/reports/summary", getReportsSummary);
 router.get("/map/data", getMapData);
+router.get("/fraud-alerts", getFraudAlerts);
 
 export default router;

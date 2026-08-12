@@ -31,14 +31,14 @@ export default function AdminLoginPage() {
       toast.success("Welcome back");
       navigate("/app/admin/dashboard");
     } catch (err) {
-      toast.error(err.response?.data?.message || "Invalid credentials");
+      toast.error(err.response?.data?.message || "Cannot reach the Saviya server. Check the API address and network connection.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: "#0A2947" }}>
+    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#0A2947" }}>
       <div style={{ width: 380, maxWidth: "100%", padding: "0 20px" }}>
         <div className="flex flex-col items-center" style={{ marginBottom: 28 }}>
           <img
@@ -86,7 +86,7 @@ export default function AdminLoginPage() {
             type="submit"
             disabled={submitting}
             className="w-full mt-4 flex items-center justify-center gap-2 font-semibold text-[14.5px] text-white rounded-[11px] py-3 transition-opacity disabled:opacity-60"
-            style={{ background: "#146C94", border: "none", cursor: "pointer" }}
+            style={{ background: "#0A2947", border: "none", cursor: "pointer" }}
           >
             {submitting
               ? <span className="ms animate-spin text-[18px]">progress_activity</span>

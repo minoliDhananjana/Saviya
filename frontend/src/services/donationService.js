@@ -1,5 +1,8 @@
 import api from "./api.js";
 
+export const fetchPaymentConfig = () =>
+  api.get("/donations/config").then((r) => r.data);
+
 export const createDonation = (data) =>
   api.post("/donations", data).then((r) => r.data.donation);
 

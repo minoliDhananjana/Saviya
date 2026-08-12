@@ -39,6 +39,10 @@ export const createTask = async (req, res) => {
     if (!volunteerId) {
       return res.status(400).json({ success: false, message: "Select a volunteer" });
     }
+    const scheduledAt = scheduledTime ? new Date(scheduledTime) : null;
+    if (scheduledTime && Number.isNaN(scheduledAt.getTime())) {
+      return res.status(400).json({ success: false, message: "Enter a valid scheduled date and time" });
+    }
     if (volunteerId) {
       const volunteer = await User.exists({
         _id: volunteerId,
@@ -57,7 +61,7 @@ export const createTask = async (req, res) => {
       }
     }
     const task = await Task.create({
-      title, skill, location, scheduledTime, notes,
+      title, skill, location, scheduledTime: scheduledAt || undefined, notes,
       campaign: campaignId || undefined,
       volunteer: volunteerId || undefined,
       organisation: req.user._id,
@@ -68,11 +72,29 @@ export const createTask = async (req, res) => {
   }
 };
 
+export const respondToTask = async (req, res) => {
+  try {
+    const { action } = req.body;
+    if (!["accept", "decline"].includes(action)) {
+      return res.status(400).json({ success: false, message: "Action must be accept or decline" });
+    }
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, volunteer: req.user._id, status: "Pending acceptance" },
+      { status: action === "accept" ? "Confirmed" : "Declined" },
+      { new: true, runValidators: true }
+    );
+    if (!task) return res.status(404).json({ success: false, message: "Pending task not found" });
+    res.json({ success: true, task });
+  } catch (err) {
+    serverError(res, err);
+  }
+};
+
 // PATCH /api/tasks/:id/checkin  — volunteer only
 export const checkIn = async (req, res) => {
   try {
     const task = await Task.findOneAndUpdate(
-      { _id: req.params.id, volunteer: req.user._id },
+      { _id: req.params.id, volunteer: req.user._id, status: { $in: ["Upcoming", "Confirmed", "Urgent"] } },
       { checkedIn: true, status: "Checked in" },
       { new: true }
     );
@@ -87,10 +109,14 @@ export const checkIn = async (req, res) => {
 export const completeTask = async (req, res) => {
   try {
     const { hoursLogged } = req.body;
+    const hours = Number(hoursLogged);
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 24) {
+      return res.status(400).json({ success: false, message: "Hours must be between 0 and 24" });
+    }
     const task = await Task.findOneAndUpdate(
-      { _id: req.params.id, $or: [{ volunteer: req.user._id }, { organisation: req.user._id }] },
-      { status: "Completed", hoursLogged: Number(hoursLogged) || 0 },
-      { new: true }
+      { _id: req.params.id, status: { $ne: "Completed" }, $or: [{ volunteer: req.user._id, checkedIn: true }, { organisation: req.user._id }] },
+      { status: "Completed", hoursLogged: hours },
+      { new: true, runValidators: true }
     );
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
     res.json({ success: true, task });
@@ -103,10 +129,11 @@ export const completeTask = async (req, res) => {
 export const updateTaskStatus = async (req, res) => {
   try {
     const { status } = req.body;
+    if (status !== "Urgent") return res.status(400).json({ success: false, message: "Use the task workflow to change this status" });
     const task = await Task.findOneAndUpdate(
-      { _id: req.params.id, organisation: req.user._id },
+      { _id: req.params.id, organisation: req.user._id, status: { $in: ["Upcoming", "Confirmed"] } },
       { status },
-      { new: true }
+      { new: true, runValidators: true }
     );
     if (!task) return res.status(404).json({ success: false, message: "Task not found" });
     res.json({ success: true, task });

@@ -15,6 +15,9 @@ export default function VolProfile() {
   const [loc,    setLoc]    = useState(user?.district || "");
   const [skills, setSkills] = useState(user?.skills || []);
   const [avail,  setAvail]  = useState(user?.availability || []);
+  const [mobile, setMobile] = useState(user?.mobile || "");
+  const [nic, setNic] = useState(user?.nic || "");
+  const [emergencyContact, setEmergencyContact] = useState(user?.emergencyContact || "");
   const [saving, setSaving] = useState(false);
 
   const toggle = (arr, setArr, val) =>
@@ -23,7 +26,7 @@ export default function VolProfile() {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const saved = await updateProfile({ name, district: loc, skills, availability: avail });
+      const saved = await updateProfile({ name, district: loc, skills, availability: avail, mobile, nic, emergencyContact });
       updateUser(saved);
       toast.success("Profile saved");
     } catch (err) {
@@ -99,9 +102,9 @@ export default function VolProfile() {
           <h3 style={{ fontFamily: "'Newsreader',serif", fontSize: 17, fontWeight: 600, margin: "0 0 14px" }}>Contact details</h3>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             <Input label="Email" type="email" defaultValue={user?.email || ""} readOnly />
-            <Input label="Mobile number" placeholder="+94 77 123 4567" />
-            <Input label="National Identity Card (NIC)" placeholder="199012345678" />
-            <Input label="Emergency contact" placeholder="+94 71 987 6543" />
+            <Input label="Mobile number" placeholder="+94 77 123 4567" value={mobile} onChange={(e) => setMobile(e.target.value)} />
+            <Input label="National Identity Card (NIC)" placeholder="199012345678" value={nic} onChange={(e) => setNic(e.target.value)} />
+            <Input label="Emergency contact" placeholder="+94 71 987 6543" value={emergencyContact} onChange={(e) => setEmergencyContact(e.target.value)} />
           </div>
         </div>
 

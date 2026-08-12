@@ -26,3 +26,6 @@ export const fetchReportsSummary = () =>
 
 export const fetchMapData = () =>
   api.get("/admin/map/data").then((r) => r.data.data);
+
+export const fetchFraudAlerts = () =>
+  api.get("/admin/fraud-alerts").then((r) => r.data.alerts);

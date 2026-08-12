@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext.jsx";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import Input from "../../components/ui/Input.jsx";
+import { updateProfile } from "../../services/authService.js";
 
 const CAUSES = ["Floods", "Landslides", "Cyclones", "Drought", "Medical", "Shelter"];
 
@@ -23,21 +24,41 @@ function Toggle({ checked, onChange, label }) {
 }
 
 export default function DonorProfile() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { register, handleSubmit } = useForm({
-    defaultValues: { name: user?.name || "", email: user?.email || "", nic: "", dob: "", district: user?.district || "", address: "", taxName: user?.name || "", defaultType: "Cash" },
+    defaultValues: { name: user?.name || "", email: user?.email || "", nic: user?.nic || "", mobile: user?.mobile || "", dob: user?.dob ? String(user.dob).slice(0, 10) : "", district: user?.district || "", address: user?.address || "", taxName: user?.givingPreferences?.taxReceiptName || user?.name || "", defaultType: user?.givingPreferences?.defaultType || "cash" },
   });
 
-  const [causes,  setCauses]  = useState(["Floods", "Medical"]);
-  const [anon,    setAnon]    = useState(false);
-  const [notif,   setNotif]   = useState({ confirmations: true, milestones: true, closure: false });
+  const [causes,  setCauses]  = useState(user?.givingPreferences?.causes || []);
+  const [anon,    setAnon]    = useState(user?.givingPreferences?.donateAnonymously || false);
+  const [notif,   setNotif]   = useState(user?.emailNotifications || { confirmations: true, milestones: true, closure: true });
   const [saving,  setSaving]  = useState(false);
 
-  const onSubmit = async () => {
+  const onSubmit = async (data) => {
     setSaving(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setSaving(false);
-    toast.success("Profile saved");
+    try {
+      const saved = await updateProfile({
+        name: data.name,
+        nic: data.nic,
+        mobile: data.mobile,
+        dob: data.dob || null,
+        district: data.district,
+        address: data.address,
+        givingPreferences: {
+          taxReceiptName: data.taxName,
+          defaultType: data.defaultType,
+          causes,
+          donateAnonymously: anon,
+        },
+        emailNotifications: notif,
+      });
+      updateUser(saved);
+      toast.success("Profile saved");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not save profile");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleCause = (c) => setCauses((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
@@ -61,7 +82,7 @@ export default function DonorProfile() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <Input label="Full name"  {...register("name")} />
               <Input label="National Identity Card (NIC) no." placeholder="199012345678" {...register("nic")} />
-              <Input label="Email"      type="email" {...register("email")} />
+              <Input label="Email" type="email" {...register("email")} readOnly />
               <Input label="Mobile number" placeholder="+94 77 123 4567" {...register("mobile")} />
               <Input label="Date of birth" type="date" {...register("dob")} />
               <Input label="District"   placeholder="Colombo" {...register("district")} />
@@ -80,7 +101,7 @@ export default function DonorProfile() {
               <div className="flex flex-col gap-1.5">
                 <label style={{ fontSize: 14, fontWeight: 600, color: "#1F2937" }}>Default donation type</label>
                 <select {...register("defaultType")} style={{ border: "1px solid #D8E0E7", borderRadius: 10, padding: "10px 13px", font: "400 14px 'Hanken Grotesk'", outline: "none", background: "#fff", color: "#1F2937" }}>
-                  {["Cash","Food","Medicine","Clothes"].map((t) => <option key={t}>{t}</option>)}
+                  {["cash","food","medicine","clothes"].map((t) => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
                 </select>
               </div>
             </div>

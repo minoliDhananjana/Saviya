@@ -153,6 +153,9 @@ export const toggleUserActive = async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
+    if (user.role === "admin") {
+      return res.status(403).json({ success: false, message: "Admin accounts cannot be changed here" });
+    }
     user.isActive = !user.isActive;
     await user.save();
     res.json({ success: true, isActive: user.isActive });
@@ -246,6 +249,86 @@ export const getMapData = async (req, res) => {
       },
     ]);
     res.json({ success: true, data });
+  } catch (err) {
+    serverError(res, err);
+  }
+};
+
+// GET /api/admin/fraud-alerts — live, explainable rules over persisted data.
+export const getFraudAlerts = async (_req, res) => {
+  try {
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const [duplicateReferences, frequentDonors, largeDonations, campaigns] = await Promise.all([
+      Donation.aggregate([
+        { $match: { type: "Cash", depositReference: { $type: "string", $ne: "" } } },
+        { $group: { _id: { $toLower: "$depositReference" }, count: { $sum: 1 }, donationIds: { $push: "$_id" } } },
+        { $match: { count: { $gte: 2 } } },
+        { $limit: 20 },
+      ]),
+      Donation.aggregate([
+        { $match: { createdAt: { $gte: twoHoursAgo } } },
+        { $group: { _id: "$donor", count: { $sum: 1 }, total: { $sum: "$amount" } } },
+        { $match: { count: { $gte: 5 } } },
+        { $limit: 20 },
+      ]),
+      Donation.find({ type: "Cash", amount: { $gte: 500000 } })
+        .populate("campaign", "title")
+        .populate("organisation", "orgName")
+        .sort({ createdAt: -1 })
+        .limit(20),
+      Campaign.find({ "fundUsage.0": { $exists: true } })
+        .populate("organisation", "orgName")
+        .select("title raisedAmount fundUsage organisation updatedAt"),
+    ]);
+
+    const alerts = [];
+    for (const row of duplicateReferences) {
+      alerts.push({
+        id: `duplicate-reference-${row._id}`,
+        severity: "Critical",
+        title: "Repeated bank deposit reference",
+        organisation: "Multiple donation records",
+        detail: `Reference ${row._id} appears on ${row.count} donations. Confirm the bank transaction before crediting funds.`,
+        detectedAt: new Date(),
+      });
+    }
+    for (const row of frequentDonors) {
+      alerts.push({
+        id: `frequency-${row._id}`,
+        severity: "High",
+        title: "High-frequency donation activity",
+        organisation: "Donation monitoring",
+        detail: `${row.count} donations were submitted by one donor within two hours.`,
+        detectedAt: new Date(),
+      });
+    }
+    for (const donation of largeDonations) {
+      alerts.push({
+        id: `large-donation-${donation._id}`,
+        severity: "Medium",
+        title: "Large cash donation requires review",
+        organisation: donation.organisation?.orgName || "Organisation",
+        detail: `Rs ${donation.amount.toLocaleString("en-LK")} was recorded for ${donation.campaign?.title || "a campaign"}.`,
+        detectedAt: donation.createdAt,
+      });
+    }
+    for (const campaign of campaigns) {
+      const spent = campaign.fundUsage.reduce((sum, entry) => sum + (entry.amount || 0), 0);
+      if (spent > campaign.raisedAmount) {
+        alerts.push({
+          id: `overspend-${campaign._id}`,
+          severity: "Critical",
+          title: "Recorded fund usage exceeds confirmed funds",
+          organisation: campaign.organisation?.orgName || "Organisation",
+          detail: `${campaign.title}: Rs ${spent.toLocaleString("en-LK")} recorded as used against Rs ${campaign.raisedAmount.toLocaleString("en-LK")} raised.`,
+          detectedAt: campaign.updatedAt,
+        });
+      }
+    }
+
+    const rank = { Critical: 0, High: 1, Medium: 2 };
+    alerts.sort((a, b) => rank[a.severity] - rank[b.severity] || new Date(b.detectedAt) - new Date(a.detectedAt));
+    res.json({ success: true, alerts });
   } catch (err) {
     serverError(res, err);
   }

@@ -16,6 +16,13 @@ const donationSchema = new mongoose.Schema(
     status:        { type: String, enum: ["Pending","Confirmed","Delivered"], default: "Confirmed" },
     receiptNo:     { type: String },
     isAnonymous:   { type: Boolean, default: false },
+    delivery: {
+      method: { type: String, enum: ["dropoff", "pickup"] },
+      centre: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+      pickupAddress: { type: String, trim: true },
+      pickupDate: { type: Date },
+      pickupTime: { type: String, trim: true },
+    },
   },
   { timestamps: true }
 );

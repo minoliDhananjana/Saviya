@@ -18,6 +18,14 @@ const formatUser = (user) => ({
   availability: user.availability,
   bankDetails: user.bankDetails,
   location: user.location,
+  nic: user.nic,
+  dob: user.dob,
+  mobile: user.mobile,
+  address: user.address,
+  givingPreferences: user.givingPreferences,
+  emailNotifications: user.emailNotifications,
+  emergencyContact: user.emergencyContact,
+  volunteerTaskReminders: user.volunteerTaskReminders,
 });
 
 // @desc    Register user
@@ -203,8 +211,8 @@ export const updateProfile = async (req, res) => {
   try {
     // Whitelist per role — never let a user touch verification/role/account fields.
     const ALLOWED = {
-      donor: ["name", "nic", "dob", "district", "address", "givingPreferences", "emailNotifications"],
-      volunteer: ["name", "district", "skills", "availability"],
+      donor: ["name", "nic", "dob", "mobile", "district", "address", "givingPreferences", "emailNotifications"],
+      volunteer: ["name", "mobile", "nic", "emergencyContact", "district", "skills", "availability", "volunteerTaskReminders"],
       organisation: ["contactPerson"],
       admin: ["name"],
     };
@@ -243,7 +251,12 @@ export const forgotPassword = async (req, res) => {
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${rawToken}`;
     // No email provider is configured yet (Nodemailer is installed but not
     // wired up) — log the link server-side for now instead of emailing it.
-    console.log(`[password reset] ${user.email} -> ${resetUrl}`);
+    const sent = await sendEmail(user.email, "passwordReset", { name: user.name, resetUrl });
+    if (!sent) {
+      user.resetPasswordToken = undefined;
+      user.resetPasswordExpire = undefined;
+      await user.save();
+    }
 
     res.json(genericResponse);
   } catch (error) {

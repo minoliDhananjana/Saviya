@@ -3,12 +3,8 @@ import toast from "react-hot-toast";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
-import { createDonation, createPaypalOrder, capturePaypalOrder, createStripeIntent, confirmStripeIntent } from "../services/donationService.js";
+import { createDonation, createPaypalOrder, capturePaypalOrder, createStripeIntent, confirmStripeIntent, fetchPaymentConfig } from "../services/donationService.js";
 import { fetchNearbyOrganisations } from "../services/organisationService.js";
-
-const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID || "";
-const STRIPE_PUBLISHABLE_KEY = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
-const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
 
 function StripeCheckoutForm({ campaignId, amount, onSuccess }) {
   const stripe = useStripe();
@@ -57,7 +53,6 @@ const PRESETS  = [2500, 5000, 10000, 25000];
 const METHODS  = [
   { id: "stripe",       label: "Stripe",               icon: "credit_card" },
   { id: "paypal",       label: "PayPal",               icon: "account_balance_wallet" },
-  { id: "local",        label: "Local gateway",        icon: "smartphone" },
   { id: "online_bank",  label: "Online Bank Transfer", icon: "swap_horiz" },
   { id: "bank",         label: "Bank Deposit",         icon: "account_balance" },
 ];
@@ -101,12 +96,26 @@ export default function DonateModal({ campaign, onClose }) {
   const [receiptNo, setReceiptNo]   = useState(null);
   const [donationStatus, setDonationStatus] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [paymentConfig, setPaymentConfig] = useState(null);
+  const [stripePromise, setStripePromise] = useState(null);
 
   const [nearbyOrgs, setNearbyOrgs]   = useState([]);
   const [nearbyState, setNearbyState] = useState("idle"); // idle | locating | loading | done | error
 
   const finalAmount = custom ? Number(custom) : amount;
   const bankDetails = campaign?.organisation?.bankDetails;
+
+  useEffect(() => {
+    let active = true;
+    fetchPaymentConfig()
+      .then((config) => {
+        if (!active) return;
+        setPaymentConfig(config);
+        if (config.stripePublishableKey) setStripePromise(loadStripe(config.stripePublishableKey));
+      })
+      .catch(() => active && setPaymentConfig({ paypalClientId: null, stripePublishableKey: null }));
+    return () => { active = false; };
+  }, []);
 
   // Find nearby verified relief organisations for in-kind drop-off using the
   // donor's live location — replaces the old hardcoded centre list.
@@ -145,6 +154,13 @@ export default function DonateModal({ campaign, onClose }) {
         amount: type === "cash" ? finalAmount : 0,
         paymentMethod: type === "cash" ? (method === "bank" ? "bank_deposit" : method === "online_bank" ? "online_bank_transfer" : method) : undefined,
         depositReference: type === "cash" && (method === "bank" || method === "online_bank") ? depositReference.trim() : undefined,
+        delivery: type === "cash" ? undefined : {
+          method: delivery,
+          centreId: delivery === "dropoff" ? centreId : undefined,
+          pickupAddress: delivery === "pickup" ? pickup.address.trim() : undefined,
+          pickupDate: delivery === "pickup" ? pickup.date || undefined : undefined,
+          pickupTime: delivery === "pickup" ? pickup.time : undefined,
+        },
       });
       setReceiptNo(donation.receiptNo);
       setDonationStatus(donation.status);
@@ -387,8 +403,8 @@ export default function DonateModal({ campaign, onClose }) {
                 )}
               </div>
               {type === "cash" && method === "paypal" ? (
-                PAYPAL_CLIENT_ID ? (
-                  <PayPalScriptProvider options={{ "client-id": PAYPAL_CLIENT_ID, currency: "USD" }}>
+                paymentConfig?.paypalClientId ? (
+                  <PayPalScriptProvider options={{ "client-id": paymentConfig.paypalClientId, currency: "USD" }}>
                     <PayPalButtons
                       style={{ layout: "horizontal", height: 48 }}
                       disabled={!finalAmount}

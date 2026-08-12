@@ -13,6 +13,7 @@ const EMPTY_FORM = {
   campaignId: "",
   notes: "",
 };
+const EMPTY_TASKS = [];
 
 const loadPageData = async () => {
   const [volunteers, tasks, campaigns] = await Promise.all([
@@ -51,7 +52,7 @@ export default function OrgVolunteers() {
   const [saving, setSaving] = useState(false);
 
   const volunteers = data?.volunteers || [];
-  const tasks = data?.tasks || [];
+  const tasks = data?.tasks || EMPTY_TASKS;
   const campaigns = data?.campaigns || [];
 
   const taskSummary = useMemo(() => {
@@ -102,6 +103,7 @@ export default function OrgVolunteers() {
     try {
       await createTask({
         ...form,
+        scheduledTime: form.scheduledTime ? new Date(form.scheduledTime).toISOString() : undefined,
         volunteerId: selected._id,
         campaignId: form.campaignId || undefined,
       });

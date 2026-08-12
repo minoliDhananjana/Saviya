@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import DonateModal from "../../components/DonateModal.jsx";
 import useFetch from "../../hooks/useFetch.js";
-import { fetchCampaigns } from "../../services/campaignService.js";
+import { fetchCampaigns, fetchCampaign } from "../../services/campaignService.js";
+import toast from "react-hot-toast";
 import { campaignImage } from "../../utils/campaignImage.js";
 
 const CHIPS = ["All", "Flood", "Landslide", "Cyclone", "Drought", "Storm"];
@@ -25,6 +26,18 @@ export default function BrowseCampaigns() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState("All");
   const [donate, setDonate] = useState(null);
+  const [openingDonation, setOpeningDonation] = useState(null);
+
+  const openDonation = async (campaignId) => {
+    setOpeningDonation(campaignId);
+    try {
+      setDonate(await fetchCampaign(campaignId));
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Could not load payment details");
+    } finally {
+      setOpeningDonation(null);
+    }
+  };
 
   const { data: campaigns, loading, error } = useFetch(
     () => fetchCampaigns(filter === "All" ? null : filter),
@@ -91,7 +104,7 @@ export default function BrowseCampaigns() {
                     <span style={{ color: "#6B7785" }}>{pct}% · {daysLeft}d left</span>
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-                    <button onClick={() => setDonate(c)} style={{ flex: 1, border: "none", background: "#146C94", color: "#fff", borderRadius: 9, padding: 10, font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer" }}>Donate</button>
+                    <button disabled={openingDonation === c._id} onClick={() => openDonation(c._id)} style={{ flex: 1, border: "none", background: "#146C94", color: "#fff", borderRadius: 9, padding: 10, font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer", opacity: openingDonation === c._id ? 0.7 : 1 }}>{openingDonation === c._id ? "Loading…" : "Donate"}</button>
                     <button onClick={() => navigate(`/app/donor/campaign/${c._id}`)} style={{ border: "1px solid #D8E0E7", background: "#fff", color: "#1F2937", borderRadius: 9, padding: "10px 13px", font: "600 13.5px 'Hanken Grotesk'", cursor: "pointer" }}>Details</button>
                   </div>
                 </div>

@@ -15,8 +15,15 @@ export const validateLogin = [
 ];
 
 export const validateRegister = [
-  body("email").isString().trim().normalizeEmail().notEmpty().withMessage("Email is required").isEmail().withMessage("Enter a valid email"),
-  body("password").isString().isLength({ min: 12 }).withMessage("Password must be at least 12 characters"),
+  body("email")
+    .isString().trim()
+    .normalizeEmail({ gmail_remove_subaddress: false })
+    .notEmpty().withMessage("Email is required")
+    .isEmail().withMessage("Enter a valid email"),
+  body("password")
+    .isString().withMessage("Password is required")
+    .notEmpty().withMessage("Password is required")
+    .isLength({ min: 12, max: 128 }).withMessage("Password must contain between 12 and 128 characters"),
   body("role").isString().isIn(["donor", "organisation", "volunteer"]).withMessage("Invalid role"),
   body("name").custom((value, { req }) => {
     if (req.body.role !== "organisation" && (!value || !String(value).trim())) {

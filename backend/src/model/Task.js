@@ -5,14 +5,15 @@ const taskSchema = new mongoose.Schema(
     title:         { type: String, required: true, trim: true },
     skill:         { type: String },
     location:      { type: String },
-    scheduledTime: { type: String },
+    scheduledTime: { type: Date },
     notes:         { type: String },
-    status:        { type: String, enum: ["Upcoming","Confirmed","Checked in","Completed","Urgent"], default: "Upcoming" },
+    status:        { type: String, enum: ["Pending acceptance","Upcoming","Confirmed","Checked in","Completed","Urgent","Declined"], default: "Pending acceptance" },
     volunteer:     { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     organisation:  { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     campaign:      { type: mongoose.Schema.Types.ObjectId, ref: "Campaign" },
     checkedIn:     { type: Boolean, default: false },
-    hoursLogged:   { type: Number, default: 0 },
+    hoursLogged:   { type: Number, min: 0, max: 24, default: 0 },
+    reminderSentAt:{ type: Date },
   },
   { timestamps: true }
 );

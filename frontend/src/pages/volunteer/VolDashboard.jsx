@@ -23,7 +23,7 @@ export default function VolDashboard() {
   const hoursLogged = completedTasks.reduce((s, t) => s + (t.hoursLogged || 0), 0);
   const districtsServed = new Set((tasks || []).map((t) => t.campaign?.district || t.location).filter(Boolean)).size;
   const campaignsJoined = new Set((tasks || []).map((t) => t.campaign?._id).filter(Boolean)).size;
-  const upcomingTasks = (tasks || []).filter((t) => t.status !== "Completed").slice(0, 5);
+  const upcomingTasks = (tasks || []).filter((t) => !["Completed", "Declined"].includes(t.status)).slice(0, 5);
 
   const stats = [
     { icon: "task_alt",    value: String(completedTasks.length), label: "Tasks completed",  sub: "All time" },
@@ -76,7 +76,7 @@ export default function VolDashboard() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 14.5 }}>{t.title}</div>
-                <div style={{ fontSize: 12.5, color: "#6B7785" }}>{t.location || "—"} · {t.scheduledTime || "TBC"}</div>
+                <div style={{ fontSize: 12.5, color: "#6B7785" }}>{t.location || "—"} · {t.scheduledTime ? new Date(t.scheduledTime).toLocaleString("en-LK") : "TBC"}</div>
               </div>
               <span style={{ fontSize: 11.5, fontWeight: 600, color: st.sf, background: st.sb, padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap" }}>{t.status}</span>
             </div>

@@ -29,6 +29,7 @@ const userSchema = new mongoose.Schema(
 
     // --- Donor fields ---
     nic: { type: String, trim: true },
+    mobile: { type: String, trim: true },
     dob: { type: Date },
     district: { type: String, trim: true },
     address: { type: String, trim: true },
@@ -85,6 +86,8 @@ const userSchema = new mongoose.Schema(
     // --- Volunteer fields ---
     skills: [{ type: String }],
     availability: [{ type: String }],
+    emergencyContact: { type: String, trim: true },
+    volunteerTaskReminders: { type: Boolean, default: true },
 
     // --- Password reset ---
     resetPasswordToken:  { type: String, select: false },

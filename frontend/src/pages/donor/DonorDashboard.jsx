@@ -45,7 +45,7 @@ export default function DonorDashboard() {
 
   return (
     <PortalLayout
-      title={`Welcome back, ${firstName}! 👋`}
+      title={`Welcome back, ${firstName}!`}
       subtitle="Thank you for supporting relief across Sri Lanka."
       actions={
         <button

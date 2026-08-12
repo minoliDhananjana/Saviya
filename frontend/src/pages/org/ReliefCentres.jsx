@@ -1,15 +1,22 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { GoogleMap, MarkerF, InfoWindowF, useJsApiLoader } from "@react-google-maps/api";
 import PortalLayout from "../../components/layout/PortalLayout.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { fetchNearbyOrganisations, updateOrgLocation } from "../../services/organisationService.js";
+import { fetchOrgShortages } from "../../services/shortageService.js";
+import useFetch from "../../hooks/useFetch.js";
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
 const SRI_LANKA_CENTER = { lat: 7.8731, lng: 80.7718 };
 const SEARCH_RADIUS_KM = 200;
 
 export default function ReliefCentres() {
+  const [searchParams] = useSearchParams();
+  const requestId = searchParams.get("request");
+  const { data: requests } = useFetch(fetchOrgShortages);
+  const selectedRequest = (requests || []).find((request) => request._id === requestId);
   const { user, updateUser } = useAuth();
   const { isLoaded, loadError } = useJsApiLoader({ id: "saviya-google-map", googleMapsApiKey: GOOGLE_MAPS_API_KEY });
   const [centres, setCentres] = useState([]);
@@ -56,6 +63,24 @@ export default function ReliefCentres() {
       title="Nearby relief centres"
       subtitle="Verified organisations near you that can share or receive surplus supplies."
     >
+      {requestId && (
+        <div style={{ background: "#E7F1F6", border: "1px solid #D8E0E7", borderRadius: 14, padding: "15px 18px", marginBottom: 18 }}>
+          {selectedRequest ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <span className="ms" style={{ color: "#146C94", fontSize: 22 }}>inventory_2</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700, color: "#0A2947" }}>Finding support for {selectedRequest.item}</div>
+                <div style={{ fontSize: 12.5, color: "#526273", marginTop: 2 }}>
+                  {Math.max(0, selectedRequest.needQuantity - selectedRequest.haveQuantity)} {selectedRequest.unit || "items"} short in {selectedRequest.zone} · {selectedRequest.type}
+                </div>
+              </div>
+              <div style={{ fontSize: 12, color: "#526273" }}>Nearby verified centres are shown below.</div>
+            </div>
+          ) : (
+            <div style={{ fontSize: 13, color: "#526273" }}>The selected emergency request could not be found.</div>
+          )}
+        </div>
+      )}
       {!myCoords && (
         <div style={{ background: "#fff", border: "1px solid #D8E0E7", borderRadius: 16, padding: 20, marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div>

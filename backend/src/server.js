@@ -9,6 +9,7 @@ setServers(["8.8.8.8", "1.1.1.1"]);
 
 import app from "./app.js";
 import connectDB from "./config/db.js";
+import { startTaskReminderScheduler } from "./services/taskReminderService.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -16,6 +17,7 @@ connectDB().then(() => {
   const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });
+  startTaskReminderScheduler();
 
   const shutdown = async (signal) => {
     console.log(`${signal} received; shutting down gracefully`);

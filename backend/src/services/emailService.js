@@ -194,6 +194,14 @@ const emailTemplates = {
       </div>
     `,
   }),
+  passwordReset: ({ name, resetUrl }) => ({
+    subject: "Saviya: Reset your password",
+    html: `<div style="font-family:'Segoe UI',Tahoma,sans-serif;max-width:600px;margin:0 auto"><div style="background:#0A2947;color:#fff;padding:26px;text-align:center"><h1>Saviya Relief Network</h1></div><div style="padding:30px;border:1px solid #D8E0E7"><p>Hello <strong>${name}</strong>,</p><p>We received a request to reset your password. This link expires in one hour.</p><p style="text-align:center;margin:26px"><a href="${resetUrl}" style="padding:12px 26px;background:#146C94;color:#fff;text-decoration:none;border-radius:8px">Reset password</a></p><p>If you did not request this, you can safely ignore this email.</p></div></div>`,
+  }),
+  volunteerTaskReminder: ({ name, task }) => ({
+    subject: `Saviya: Task reminder — ${task.title}`,
+    html: `<div style="font-family:'Segoe UI',Tahoma,sans-serif;max-width:600px;margin:0 auto"><div style="background:#0A2947;color:#fff;padding:24px"><h1 style="margin:0">Upcoming volunteer task</h1></div><div style="padding:28px;border:1px solid #D8E0E7"><p>Hello <strong>${name}</strong>,</p><p>Your task <strong>${task.title}</strong> is scheduled within the next two hours.</p><p><strong>Time:</strong> ${new Date(task.scheduledTime).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}<br/><strong>Location:</strong> ${task.location || "To be confirmed"}</p><p>Please log in to Saviya to review the instructions.</p></div></div>`,
+  }),
 };
 
 // Send email utility

@@ -424,8 +424,23 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     icon="lock"
                     error={errors.password?.message}
-                    {...register("password", { required: "Password is required", minLength: { value: 12, message: "Min 12 characters" } })}
+                    {...register("password", {
+                      required: "Password is required",
+                      minLength: { value: 12, message: "Password must be at least 12 characters" },
+                      maxLength: { value: 128, message: "Password cannot exceed 128 characters" },
+                    })}
                   />
+                  <Input
+                    label="Confirm password"
+                    type="password"
+                    placeholder="Repeat password"
+                    icon="lock"
+                    error={errors.confirm?.message}
+                    {...register("confirm", { required: "Please confirm your password" })}
+                  />
+                  <p style={{ fontSize: 11.5, color: "#6B7785", margin: "-6px 0 0" }}>
+                    Use 12–128 characters. Letters, numbers and symbols are accepted.
+                  </p>
                   <div>
                     <label className="text-[12.5px] font-semibold block mb-1.5" style={{ color: "#526273" }}>Verification document</label>
                     <input

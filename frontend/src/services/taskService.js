@@ -15,6 +15,9 @@ export const createTask = (data) =>
 export const checkInTask = (id) =>
   api.patch(`/tasks/${id}/checkin`).then((r) => r.data.task);
 
+export const respondToTask = (id, action) =>
+  api.patch(`/tasks/${id}/respond`, { action }).then((r) => r.data.task);
+
 export const completeTask = (id, hoursLogged) =>
   api.patch(`/tasks/${id}/complete`, { hoursLogged }).then((r) => r.data.task);
 
